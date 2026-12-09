@@ -30,3 +30,7 @@ data/**
 
 # OS
 .DS_Store
+
+# Re-created by src/baselines.py (python -m src.baselines linear / xgb)
+results/predictions/
+results/logs/
