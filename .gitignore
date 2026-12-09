@@ -9,10 +9,13 @@ venv/
 .env
 
 # Data (too big for git, re-downloadable)
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# everything under data/, any depth, except .gitkeep placeholders
+# (!data/**/ un-ignores folders so git can still look inside them for .gitkeep)
+data/**
+!data/**/
+!data/**/.gitkeep
+# hand-entered files: not re-downloadable, so they ARE versioned
+!data/manual/*.csv
 *.tif
 *.tiff
 *.npy
