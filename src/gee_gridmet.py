@@ -8,14 +8,21 @@ the weather changed: LST minus air temperature should stay flat if only the weat
 One CSV per state, columns GEOID, NAME, year, month, tmmx, tmmn:
   tmmx, tmmn  monthly mean of the daily max / min air temperature, Kelvin. A plain county mean (every
               gridMET cell in the county, no crop mask).
-Download them into data/raw/gridmet/.
+Download them into data/raw/gridmet/ (or write them there directly with fetch_local).
 
 Run from the repo root:
   Test only (no export):  .venv/bin/python -c "from src.gee_gridmet import test_one; test_one()"
   Start the export:       .venv/bin/python -m src.gee_gridmet
+  Or skip Drive, straight to data/raw/gridmet/:
+                          .venv/bin/python -c "from src.gee_gridmet import fetch_local; fetch_local()"
   Check progress:         .venv/bin/python -c "from src.gee_gridmet import print_progress; print_progress()"
 """
+import os
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import ee
+import pandas as pd
 
 from src.gee_export import DRIVE_FOLDER, PROJECT, STATES, YEARS, counties_in_state
 
@@ -25,6 +32,8 @@ MONTHS = [6, 7, 8]              # June to August: the months of the B1T LST feat
 SCALE = 4638.3                  # metres, the gridMET grid (1/24 degree)
 GRIDMET_FOLDER = "data/raw/gridmet"   # where the CSVs land after downloading them from Drive
 EXPORT_COLUMNS = ["GEOID", "NAME", "year", "month"] + BANDS
+MAX_FEATURES = 5000             # getInfo() limit on the features one call returns
+FETCH_WORKERS = 4               # states fetched at the same time by fetch_local
 
 
 def month_image(year, month):
@@ -44,6 +53,45 @@ def state_table(state_fips):
     counties = counties_in_state(state_fips)
     tables = [month_rows(counties, year, month) for year in YEARS for month in MONTHS]
     return ee.FeatureCollection(tables).flatten()
+
+
+def fetch_state(state_fips):
+    """The same table as the Drive export of one state, pulled straight to a DataFrame with getInfo().
+    getInfo returns at most 5,000 features, so the years are fetched in chunks that stay under it."""
+    counties = counties_in_state(state_fips)
+    rows_per_year = counties.size().getInfo() * len(MONTHS)
+    years_per_call = max(1, MAX_FEATURES // rows_per_year)
+    rows = []
+    for i in range(0, len(YEARS), years_per_call):
+        chunk = [month_rows(counties, year, month) for year in YEARS[i:i + years_per_call] for month in MONTHS]
+        # no geometry: the county polygons would blow the response size limit (the Drive export drops them too)
+        table = ee.FeatureCollection(chunk).flatten().select(EXPORT_COLUMNS, retainGeometry=False)
+        features = table.getInfo()["features"]
+        rows += [{col: f["properties"].get(col) for col in EXPORT_COLUMNS} for f in features]
+    return pd.DataFrame(rows, columns=EXPORT_COLUMNS)
+
+
+def fetch_and_write(state):
+    """Fetch one state and write its CSV; a state whose file already exists is skipped (resume)."""
+    path = os.path.join(GRIDMET_FOLDER, f"{task_name(state)}.csv")
+    if os.path.exists(path):
+        return f"skip {path}: already on disk"
+    start = time.time()
+    table = fetch_state(STATES[state])
+    table.to_csv(path + ".tmp", index=False)
+    os.replace(path + ".tmp", path)   # a crash mid-write leaves no half file under the real name
+    return f"{path}: {len(table):,} rows, {time.time() - start:.0f} s"
+
+
+def fetch_local():
+    """Write data/raw/gridmet/gridmet_<ST>.csv for every state, the files the Drive export would give.
+    The data is small (about 67,000 county-months), so no Drive round trip. Four states at a time:
+    one state takes about a minute of Earth Engine time, so in sequence the 11 would take ~20 minutes."""
+    ee.Initialize(project=PROJECT)
+    os.makedirs(GRIDMET_FOLDER, exist_ok=True)
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        for message in pool.map(fetch_and_write, STATES):
+            print(message, flush=True)
 
 
 def task_name(state):

@@ -28,6 +28,7 @@ later tested against USDA crop report revisions and futures. Every validation is
 - data/manual/jan_yields.csv: January Annual Summary yield as first released = national truth.
 - data/manual/report_dates.csv: release date per (year, report); no OCT in 2013 and 2025.
 - data/raw/futures.csv, src/rolls.py: Phase 4 only.
+- data/raw/gridmet/gridmet_<ST>.csv: gridMET Jun-Aug monthly mean tmmx, tmmn (K) per county, 2003-2025.
 
 ## Phase status
 Phase 1 DONE, Gate 1 PASS (2026-12-09). County-demeaned Aug NDVI vs corn anomaly r = 0.508
@@ -39,9 +40,8 @@ Phase 2 (baselines + scoring harness): DONE, approved 2026-12-10. README "Phase 
 ("Gate 2" = the CNN gate in Phase 3: does the CNN beat the baselines out of sample.)
 - Code: src/load_national.py, src/features.py (python -m src.features: 20/20 PASS incl. leakage test
   112/112 fits under rule 3b and rule 3), src/evaluate.py (11/11 PASS), src/baselines.py.
-- Steps per fold = usable at the TEST year's report (s + 7 + LAG_DAYS 5 < release), used for train rows
-  too. NOV = JAN steps every year, so JAN predictions are copies of NOV (copy_nov_to_jan asserts it).
-- Rows: features.fold_rows (county needs 3+ past years) = the same rows for every model (rule 4).
+- Steps per fold = usable at the TEST year's report (s + 7 + LAG_DAYS 5 < release), also for train rows;
+  JAN = copies of NOV (same steps). Rows: features.fold_rows (3+ past years), same for every model.
 - RULE 3b (B1/B1T, B2D; the CNN must use it): per fold Y, training rows only: x_dm = x - county mean,
   t_dm = year - county mean year, b = sum(t_dm*x_dm)/sum(t_dm^2) (one pooled slope per feature);
   feature = x - county mean - b*(year - county mean year), train and test. Why: raw NDVI rises
@@ -50,16 +50,16 @@ Phase 2 (baselines + scoring harness): DONE, approved 2026-12-10. README "Phase 
 - Models (results/predictions/<model>.csv, git-ignored, rebuilt by baselines.py): B0; B1, B1T (rule 3b);
   B1_v1, B1T_v1 (rule 3, for the record); B2 (XGBoost, raw histograms, all usable steps; 59 min);
   B2D (XGBoost, steps from Jun 1, every column rule 3b; 29 min). ORACLE, USDA: national only.
-- B2's top corn SEP features: Mar-May LST_Night, used only in folds 2013+ = a 2012 fingerprint.
 - CNN BAR (results/04_cnn_bar.csv; the CNN must beat BOTH columns): county = B2D everywhere, OOS R2
   AUG/SEP/OCT/NOV corn 0.404/0.505/0.548/0.498, soy 0.280/0.439/0.448/0.443; national = best of all
   models but ORACLE/USDA: corn 8.36 B2D/5.85 B1/4.88 B2D/5.06 B1, soy 1.83/1.96 B2D/1.90 B1T/2.00 B2D.
   USDA corn NOV 1.87; ORACLE corn ~2.05, soy 0.60.
 - B1T corn still drifts: error slope -0.59..-0.80 bu/acre/yr without 2012, from LST_Day (rule-3b test
   features rise ~0.05 C/yr). Notebook notebooks/04_baselines.ipynb (scratchpad builder; ~10 s).
-Pre-Phase 3 sensor check (asked 2026-12-10): is the LST_Day drift Aqua/Terra orbit drift (2021+)?
-- (a) rule-3b belt residuals by year; (b) src/gee_gridmet.py, gridMET LST-minus-air gap; (c) Welch t-test
-  2003-2021 vs 2022-2025 + verdict. No model changes. Then Phase 3 (CNN) after the user reviews it.
+Pre-Phase 3 sensor check (2026-12-10, src/sensor_check.py, results/sensor_*): B1T's LST_Day drift is
+NOT orbit drift. Day gap (LST_Day - tmmx): flat 2003-21, no 2022-25 step (p 0.28) -> weather, but swings
+(low 2010-13). Night gap: slope +0.023 C/yr (p 0.011), no step -> slow drift, linear (rule 3b removes it).
+NIR 2025 is 2.7 SD above the crop line (NDVI 0.8 SD): sensor suspect, 2025 only. Awaiting user review.
 
 ## Open questions for the user
 - (none)
@@ -68,12 +68,12 @@ Pre-Phase 3 sensor check (asked 2026-12-10): is the LST_Day drift Aqua/Terra orb
 - Before Phase 4: rebuild master WITHOUT build_master's 10-year series filter (look-ahead in sample
   selection; the trend's 5-past-year rule is enough), then re-score all models. Noted in README.
 - Phase 3: CNN input must follow rule 3b. Check it is not fingerprinting years from spring steps (B2
-  did). Report its error slope without 2012 (evaluate.bias_table).
+  did: Mar-May LST_Night = 2012). Report its error slope without 2012 (evaluate.bias_table).
 - Target trend: actual corn anomaly rises +0.41 bu/acre/yr over 2008-2025, so the linear 1990+ county
   trend may lag recent yield growth. Revisit in Phase 4 (past-only fixes only).
 - ORACLE floor (corn ~2.0 vs USDA NOV 1.87): try a past-only calibration from belt anomaly to national
   anomaly in Phase 4.
 - Terra stopped new observations on 2026-12-01: MOD09A1 has no 2027 season. A live version needs VIIRS
   (e.g. VNP09H1) + a cross-sensor check. The 2003-2025 backtest is unaffected. In README future work.
-- Phase 4 naive benchmark: B0 got the JAN revision direction right 13 of 17 times. Also: roll-date fix,
-  production revisions, hyperparameter search, CDL crop mask, past-only county means for XGBoost.
+- Phase 4: B0 got the JAN revision direction right 13/17. Also: roll-date fix, production revisions,
+  hyperparameter search, CDL crop mask, past-only county means for XGBoost.
