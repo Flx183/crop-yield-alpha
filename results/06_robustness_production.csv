@@ -1,0 +1,12 @@
+test,signal,revision,n,hits,rate,p
+link 1: d_hat vs revision sign,B2D_bc,yield_rev,73,42,0.5753424657534246,0.120822361570376
+link 1: d_hat vs revision sign,B2D_bc,prod_rev,77,45,0.5844155844155844,0.08553048677695577
+link 1: d_hat vs revision sign,ENS_bc,yield_rev,73,43,0.589041095890411,0.07985584155900978
+link 1: d_hat vs revision sign,ENS_bc,prod_rev,77,46,0.5974025974025974,0.05500779949256667
+link 1: d_hat vs revision sign,B0_bc,yield_rev,73,32,0.4383561643835616,0.879177638429624
+link 1: d_hat vs revision sign,B0_bc,prod_rev,77,38,0.4935064935064935,0.5900535481254756
+link 1: d_hat vs revision sign,ORACLE_bc,yield_rev,73,54,0.7397260273972602,2.5311329555890327e-05
+link 1: d_hat vs revision sign,ORACLE_bc,prod_rev,77,58,0.7532467532467533,4.88753539398688e-06
+market moves against the revision,-,yield_rev,72,50,0.6944444444444444,0.0006467924813381441
+market moves against the revision,-,prod_rev,76,53,0.6973684210526315,0.0003822908695775238
+production revision opposite to yield revision,-,both,73,5,0.0684931506849315,

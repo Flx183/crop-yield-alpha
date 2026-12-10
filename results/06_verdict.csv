@@ -1,0 +1,7 @@
+Test,Pass,Fail,Got,Result
+"Primary: B2D_bc return hit rate, pooled (binomial, one-sided)",p < 0.05,hit rate <= 50%,"70/133 = 52.6% (bar 77), p = 0.302",FAIL
+Year-clustered mean net P&L > 0 (t-test across years),p < 0.05,mean <= 0,"mean of 18 year means +31.1 bp, t = 1.14, p = 0.135",FAIL
+Net P&L per trade after 0.10% cost,> 0,<= 0,+19.0 bp (gross +29.0),PASS
+Same sign with ETF returns,yes,no,"yes: ETF 64/119 = 53.8%, net +8.2 bp",yes
+Beats B0 and B_COND hit rate,info,info,"B2D_bc 52.6% (n 133) vs B0_bc 51.9% (n 133), B_COND 52.9% (n 68)",info
+ENS_bc (secondary),info,info,"79/133 = 59.4%, p = 0.019, net +57.9 bp",info

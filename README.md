@@ -2,7 +2,7 @@
 
 Forecast US corn and soybean yields from free satellite imagery with a CNN, then test whether the forecast carries information before USDA crop reports and in grain futures.
 
-> Status: Phases 1-3 done (Gate 2: FAIL for the CNN alone); Phase 4 (USDA revisions and futures) next, with B2D as the primary model.
+> Status: Phases 1-4 done. Gate 2: FAIL for the CNN alone. Phase 4 (trading test, B2D primary): WEAK, a hit rate above 50% that is not significant.
 
 ## Question
 
@@ -51,9 +51,9 @@ Put API keys (e.g. NASS Quick Stats) in a `.env` file. It is git-ignored.
 - **MOD09A1 2022-10-16 has no data over the study area**: the image exists in Earth Engine, but every reflectance and StateQA pixel is masked (no data, not cloud: 0 pixels over Iowa vs about 580,000 on 2022-10-08 and 2022-10-24). All 11 state exports show 0 clear pixels that date, so time step 28 of 2022 is missing for the 7 reflectance bands and NDVI; temperature is fine. Accepted, no fix.
 - **NASS county yield coverage shrinks over time**: across the 11 states, counties with a corn yield fall from 917 (2003) to 604 (2025); soy from 848 to 585. Dropouts are likely small producers, because NASS publishes a county only when enough farms respond.
 - **QuickStats keeps only the latest national "YEAR" yield**: NASS revises it in later reports and with each 5-year census, so it is not the January Annual Summary value. It is stored as `LATEST` in `data/raw/usda_national.csv`; the January value as released is hand-entered in `data/manual/jan_yields.csv`.
-- **Yahoo continuous futures (ZC=F, ZS=F) are not roll-adjusted**: the price jumps when Yahoo switches contracts around the 15th of a delivery month. Report events whose 1-day window touches a roll day (`is_near_roll` in `src/rolls.py`) are dropped in EDA.
+- **Yahoo continuous futures (ZC=F, ZS=F) are not roll-adjusted**: the price jumps when Yahoo switches contracts around the 15th of a delivery month. Report events whose 1-day window touches a roll day (`is_near_roll` in `src/rolls.py`) are dropped in EDA. Phase 4 replaces that rule with measured roll days (`src/roll_timing.py`): a contract's last trading day and the next trading day; see Phase 4 result.
 - **No October Crop Production report in 2013 and 2025** (government shutdowns), so those years have no OCT forecast and no OCT row in `data/manual/report_dates.csv`.
-- **Sample selection looks ahead (accepted for Phase 2):** `src/build_master.py` keeps only county-crop series with at least 10 yield years in 2003-2025, so whether a county is in the sample depends on future years (not its values). It drops 132 of 1,869 series, 418 rows in the 2008-2025 test years (about 1.6%). To fix before Phase 4: rebuild master without this filter (the trend's 5-past-year rule is enough) and re-score all models.
+- **Sample selection looks ahead (accepted for Phase 2):** `src/build_master.py` keeps only county-crop series with at least 10 yield years in 2003-2025, so whether a county is in the sample depends on future years (not its values). It drops 132 of 1,869 series, 418 rows in the 2008-2025 test years (about 1.6%). Not rebuilt for Phase 4 (decided 2026-12-10): the bound in the Phase 4 result shows it cannot flip any primary trade. To fix later: rebuild master without this filter (the trend's 5-past-year rule is enough) and re-score all models.
 - **`missing_share` covers the whole season:** the `missing_share <= 0.2` row filter also sees cloudy steps after a report's cutoff. It drops 4 master rows in total, so this is noted only.
 
 ## Gate 1 result (2026-12-09)
@@ -233,6 +233,75 @@ Notes:
 - **What the CNN uses (corn SEP, inputs set to "on trend"):** July and August steps carry the signal (OOS R2 lost 0.20 and 0.21; June 0.03). By band: NIR b02 0.065, LST_Day 0.056, NDVI 0.046, the other reflectance bands 0.006-0.028, LST_Night 0.000. That is the expected pattern: no odd band dominates, and SEP has no September steps.
 - **Direction preview (INFO, multiple comparisons):** the CNN gets corn SEP right in 14/18 (p = 0.015) and soy JAN in 14/17 (p = 0.006); elsewhere it is not significant.
 - The full run took 595 minutes instead of about 75, because the laptop slept during the run (the results are not affected).
+
+## Phase 4 result (2026-12-10)
+
+From `notebooks/06_trading.ipynb` (code: `src/signals.py`, `src/roll_timing.py`, loaders `src/load_etf.py`, `src/load_production.py`, `src/load_condition.py`; tables in `results/06_*.csv`, figures `results/figures/06_*.png`). Can the national forecast predict the **direction** of USDA's next yield revision, and does that make money on report day?
+
+**Signal:** d_hat = sign(nat_pred - F_prev), where F_prev is USDA's previous report (JAN uses NOV; NOV 2013 and 2025 use SEP). **Trade** against the predicted yield move: d_hat = +1 (USDA will raise yield) means short, from the close the day before the release to the release-day close. A trade is a hit if gross P&L > 0. Net = gross - 10 bp round trip. **Past-only bias correction (bc):** subtract the model's mean national error (vs the January final) over earlier test years, same crop and report, with 3+ years needed (else 0). **Pre-registered primary test (the only test, everything else is INFO):** B2D_bc, futures returns with the new roll rule, pooled over corn + soy and SEP/OCT/NOV/JAN 2008-2025, one-sided binomial test of the return hit rate vs 50%.
+
+| Test | Pass | Fail | Got |
+|---|---|---|---|
+| Primary: B2D_bc return hit rate, pooled (binomial, one-sided) | p < 0.05 | hit rate <= 50% | **70 / 133 = 52.6%** (bar 77 = 57.9%), p = 0.302 |
+| Year-clustered mean net P&L > 0 (t-test across years) | p < 0.05 | mean <= 0 | mean of 18 year means +31.1 bp (SD 115.7), t = 1.14, p = 0.135; 12 of 18 years positive |
+| Net P&L per trade after 0.10% cost | > 0 | <= 0 | +19.0 bp (gross +29.0 bp) |
+| Same sign with ETF returns | yes | no | yes: ETF (2010+) 64 / 119 = 53.8%, net +8.2 bp |
+| Beats B0 and B_COND hit rate | info | info | barely: B2D_bc 52.6% (n 133) vs B0_bc 51.9% (n 133), B_COND 52.9% (n 68 trades) |
+| ENS_bc (secondary) | info | info | 79 / 133 = 59.4%, p = 0.019, net +57.9 bp |
+
+**Verdict: WEAK.** The hit rate is above 50% but far from significant (70 hits against a bar of 77), and the year-clustered test is not significant either (p = 0.135; holdout years 2014-2025 alone: +10.0 bp, p = 0.379). Net P&L per trade is positive, but it comes with no significant edge. It rests on a few large report days, and B0 (the trend line alone) earns about as much. **This is not a tradable signal.**
+
+**The revision is only a proxy for the market surprise.** What the trade expected just before each report (analyst consensus) is not in our data, so "USDA will raise its number" is not the same as "USDA will beat expectations".
+
+### Section 1: the primary test, alone
+
+| n | hits | hit rate | bar (p < 0.05) | one-sided p | mean gross P&L | mean net P&L |
+|---|---|---|---|---|---|---|
+| 133 | 70 | 52.6% | 77 (57.9%) | 0.302 | +29.0 bp | +19.0 bp |
+
+There are 140 traded events (2 crops x 18 years x 4 reports, minus no October report in 2013 and 2025). The new roll rule drops 7, leaving 133. In 2008-2010 bc is 0 (fewer than 3 past years), so the primary signal equals the raw one there.
+
+### Where the chain breaks: link 1
+
+| Signal | Revision hit rate h (n) | Expected return hit 0.31 + 0.38 h | Actual return hit rate (n trades) |
+|---|---|---|---|
+| B2D_bc (primary) | 56.3% (126) | 52.4% | 52.6% (133) |
+| ENS_bc | 62.7% (126) | 54.8% | 59.4% (133) |
+| B1_bc | 58.7% (126) | 53.3% | 55.6% (133) |
+| B0_bc | 49.2% (126) | 49.7% | 51.9% (133) |
+| B_COND | 67.2% (64) | 56.5% | 52.9% (68) |
+| ORACLE_bc (ceiling, not tradable) | 75.4% (126) | 59.7% | 63.9% (133) |
+
+h is computed on the primary sample, excluding zero revisions. Over every traded event with a nonzero revision (`results/06_link1.csv`), B2D_bc calls USDA's revision direction in 73 of 133 (54.9%, p = 0.149): SEP 63%, OCT 47%, NOV 44%, JAN 65%. The market link still holds in this sample (futures move against the yield revision in 69.4% of events, 2012-2025), and B2D's return hit rate is just what its h predicts. So the weak link is link 1: **B2D does not call USDA's revision well enough.** Even ORACLE (perfect county anomalies) reaches only 75% on link 1 and 64% on returns.
+
+Per report (return hit rate, mean net bp): B2D_bc SEP 17/32 (+15), OCT 14/32 (+16), NOV 18/35 (-7), JAN 21/34 (+52); corn 36/68 (+7), soy 34/65 (+31). See `results/06_link2.csv`.
+
+### Notes
+
+- **Public crop conditions call the revision better but are already priced.** B_COND calls USDA's revision direction in 48 of 69 events (69.6%, p = 0.001), better than any satellite model, but wins only 52.9% of its 68 trades. On the 68 primary events where both B_COND and B2D_bc trade, they agree on 41 (both 22/41 on returns). On the 27 where they disagree, B_COND is right about the revision 17 times and B2D_bc 10 times; on returns it is 14 vs 13. B_COND makes no trade when the % Good + Excellent rating is unchanged, which is common late in the season (corn OCT 7 of 16 events, soy NOV 10 of 18). Its trade count is next to every hit rate in the tables.
+- **ENS_bc is the best tradable signal (59.4%, p = 0.019), but it is INFO.** It was not the pre-registered test, it is one of about ten signals compared, and the result was seen before any rule chose it. Treat it as a hypothesis that needs a new out-of-sample test, not as a finding.
+- **Bias correction barely matters for B2D** (raw and bc both 70/133). For B1 and ENS it slightly lowers the return hit rate (B1 58.6% raw vs 55.6% bc; ENS 60.9% vs 59.4%).
+- **Cumulative net P&L** (`results/figures/06_cumulative_pnl.png`, simple sum of per-trade returns): B2D_bc +25.3%, B0_bc +32.0%, B_COND +16.4% over 2008-2025. The big steps are a few large report days (2008, 2010-2011, 2020).
+
+### Robustness (`results/06_robustness_*.csv`)
+
+| Variant | B2D_bc hits / n | hit rate | mean net bp |
+|---|---|---|---|
+| Primary: futures, new roll rule | 70 / 133 | 52.6% | +19.0 |
+| Futures, ETF years, new roll rule | 61 / 114 | 53.5% | +8.4 |
+| ETF, same 114 events | 62 / 114 | 54.4% | +10.4 |
+| ETF, every event with ETF data | 64 / 119 | 53.8% | +8.2 |
+| Futures, old roll rule (+-2 days of the 15th) | 61 / 115 | 53.0% | +21.3 |
+| Futures, no roll filter | 73 / 140 | 52.1% | +6.6 |
+| SEP only: futures, ETF years, new roll rule | 16 / 28 | 57.1% | +26.3 |
+| SEP only: ETF, same 28 events | 16 / 28 | 57.1% | +24.3 |
+| SEP only: ETF, every SEP with ETF data | 16 / 30 | 53.3% | +13.1 |
+
+- **Roll rule (new, approved at STOP 1).** Yahoo's continuous contract switches on a contract's last trading day or the next trading day. Measured against the ETFs (2011-2025 corn, 2012-2025 soy), |futures return - ETF return| spikes at +1 trading day in 68% of corn and 63% of soy expiries, and on the last trading day in 28% / 17%. Every other day from -10 to +3 is at the noise level (1-12%). An event is dropped only if its release day is one of those two days: 7 of 140 traded events (corn SEP 2, soy SEP 2, NOV 1, JAN 2), vs 25 under the old rule. **ETF evidence:** on the report days the new rule drops, the median futures-ETF gap is 149 bp, vs 45 bp on events only the old rule dropped and 30 bp on untouched events.
+- **ETF vs futures:** same report-day sign in 97.3% of events (142/146), r = 0.92. The result does not depend on the price series.
+- **SEP events trade the expiring September contract**, which a real trader would not hold, since new-crop news trades in Dec corn and Nov soy. The ETF holds later contracts and gives the same SEP hit rate on the same 28 events (57.1%), so this does not change the picture.
+- **Production instead of yield (weak spot 2), SEP/OCT/NOV 2012-2025.** QuickStats has monthly production forecasts only from 2012, and no first-release JAN value, so JAN is left out. The production revision points the other way from the yield revision in only 5 of 73 events. The market moves against the production revision about as often as against the yield revision (53/76 = 69.7% vs 50/72 = 69.4%). B2D_bc calls the production revision direction in 45/77 (58.4%) vs the yield revision in 42/73 (57.5%). Weak spot 2 does not explain the weak result.
+- **Limitation: master's 10-year series filter (not rebuilt, decided at STOP 1).** In the test years the filter drops 418 county-years. Their acre share is at most 0.83% per crop and year (soy 2021; corn at most 0.14%), so the worst-case national shift (share x 10 bu/acre) is at most 0.08 bu/acre. A primary event is "knife-edge" if |nat_pred_bc - F_prev| is below its crop-year's shift. **0 of 133 events are knife-edge (under 5%), so this limitation cannot change the verdict** (`results/06_knife_edge.csv`).
 
 ## Future work
 

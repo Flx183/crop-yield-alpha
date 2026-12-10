@@ -29,6 +29,11 @@ later tested against USDA crop report revisions and futures. Every validation is
 - data/manual/report_dates.csv: release date per (year, report); no OCT in 2013 and 2025.
 - data/raw/futures.csv, src/rolls.py: Phase 4 only.
 - data/raw/gridmet/gridmet_<ST>.csv: gridMET Jun-Aug monthly mean tmmx, tmmn (K) per county, 2003-2025.
+- Phase 4: data/raw/etf.csv (CORN from 2010-06-09, SOYB from 2011-09-19; src/load_etf.py);
+  data/raw/usda_production.csv (national production + harvested acres AUG..NOV as released, 2012-2025 ONLY:
+  QuickStats has no monthly forecasts before 2012; no JAN first release; src/load_production.py);
+  data/raw/crop_condition.csv (weekly national % G+E, release = Monday after week_ending, Tuesday if a
+  federal holiday; src/load_condition.py). QuickStats ignores year__LE: filter years in code.
 
 ## Phase status
 Phase 1 DONE, Gate 1 PASS (2026-12-09). County-demeaned Aug NDVI vs corn anomaly r = 0.508
@@ -99,11 +104,40 @@ picking; CNN alone and CNN_L are not Phase 4 models.
   8/12, 6/12, 7/11, 10/12 (soy SEP/OCT weak). CNN-B2D county error corr 0.80-0.86, similar error SDs ->
   averaging gains 0.7-7.3% RMSE. National: ENS loses only corn OCT (5.05 vs B2D 4.88) and NOV (5.61 vs B1 5.06).
 
+Phase 4 (trading test): Step 3 DONE 2026-12-10, at STOP 2 (user reviews README "Phase 4 result"). VERDICT WEAK.
+- STOP 1 decisions (user): no master rebuild (README limitation + knife-edge bound: 0/133 events, max shift
+  0.08 bu/acre); roll rule approved; SEP-only futures vs ETF rows added; B_COND trade counts everywhere.
+- Primary B2D_bc: 70/133 = 52.6%, bar 77, p 0.302; gross +29.0 / net +19.0 bp. Year-clustered: +31.1 bp,
+  t 1.14, p 0.135 (12/18 yrs > 0); 2014-25 +10.0 bp p 0.379. ETF same sign (64/119 53.8%, net +8.2).
+- Link 1 is the break: B2D_bc revision h 54.9% (73/133, p 0.149); 0.31 + 0.38 h predicts its return hit
+  (52.4% vs 52.6%). B_COND h 69.6% (48/69) but returns 52.9% (n 68): public info is priced.
+  ENS_bc 59.4% p 0.019 net +57.9 = INFO only (not pre-registered, ~10 signals). ORACLE_bc 63.9%.
+  B0_bc 51.9% net +24.1. Production revisions change nothing (market link 69.7% vs 69.4% yield).
+- Notebook notebooks/06_trading.ipynb (builder scripts/build_06.py; ~4 s); tables results/06_*.csv.
+- Step 1-2 (STOP 1):
+- Primary (pre-registered): B2D_bc return hit rate, futures, new roll rule, pooled corn+soy SEP/OCT/NOV/JAN
+  2008-2025, one-sided binomial. n = 133 of 140 (7 dropped by the roll rule) -> bar 77 hits (57.9%).
+  Hit = gross P&L > 0 (zero return = miss); net = gross - 10 bp. d_hat = 0 -> no trade.
+- Step 0: Check 6 re-run = 95/137 (p 3.5e-6), identical.
+- Step 1b roll timing (src/roll_timing.py, results/06_roll_*.csv): last trading day = last futures date
+  before the 15th. |fut - ETF| spikes at +1 trading day (corn 68% of 75 expiries, soy 63% of 98) and at 0
+  (28% / 17%); -10..-1 and +2..+3 at noise (1-12%). RULE: roll days = last trading day + 0, +1; drop an
+  event iff its release day is a roll day. Drops 2008-2025: new 11 (traded 7: corn SEP 2, soy SEP 2,
+  NOV 1, JAN 2) vs old 31 (corn SEP 9, soy SEP 9, AUG 6, JAN 6, NOV 1). Median |fut - ETF| on report
+  day: new-rule drops 149 bp, old-rule-only drops 45, others 30.5. (Pitfall: np.busday_offset(15th, -1,
+  roll="backward") is off by one when the 15th is a weekend.)
+- Step 1 checks all PASS: ETF vs futures same sign 97.3% (142/146), r 0.92; yield x acres = production
+  within 0.13%; 2012 = lowest G+E (corn 77 -> 22%, soy 65 -> 29%) and AUG -> SEP production cuts.
+- Step 2: src/signals.py (python -m src.signals: 11 data checks + 12 tests PASS, incl. 1,124 look-ahead
+  assertions on 176 rows and a planted leak caught). results/06_events.csv: 176 rows (140 traded + 36
+  AUG INFO). B_COND: zero G+E change -> no trade (corn OCT 7/16, NOV 6/18; soy OCT 5, NOV 10): G+E is
+  flat late season and Crop Progress stopped after 2025-09-28 (shutdown).
+
 ## Open questions for the user
 - (none)
 
 ## Later (outside Phase 2)
-- Before Phase 4: rebuild master WITHOUT build_master's 10-year series filter (look-ahead in sample
+- Later (not Phase 4, user 2026-12-10; bound in README): rebuild master WITHOUT build_master's 10-year series filter (look-ahead in sample
   selection; the trend's 5-past-year rule is enough), then re-score all models. Noted in README.
 - Phase 3: CNN input must follow rule 3b. Check it is not fingerprinting years from spring steps (B2
   did: Mar-May LST_Night = 2012). Report its error slope without 2012 (evaluate.bias_table).
