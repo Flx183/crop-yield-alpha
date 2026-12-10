@@ -303,6 +303,24 @@ Per report (return hit rate, mean net bp): B2D_bc SEP 17/32 (+15), OCT 14/32 (+1
 - **Production instead of yield (weak spot 2), SEP/OCT/NOV 2012-2025.** QuickStats has monthly production forecasts only from 2012, and no first-release JAN value, so JAN is left out. The production revision points the other way from the yield revision in only 5 of 73 events. The market moves against the production revision about as often as against the yield revision (53/76 = 69.7% vs 50/72 = 69.4%). B2D_bc calls the production revision direction in 45/77 (58.4%) vs the yield revision in 42/73 (57.5%). Weak spot 2 does not explain the weak result.
 - **Limitation: master's 10-year series filter (not rebuilt, decided at STOP 1).** In the test years the filter drops 418 county-years. Their acre share is at most 0.83% per crop and year (soy 2021; corn at most 0.14%), so the worst-case national shift (share x 10 bu/acre) is at most 0.08 bu/acre. A primary event is "knife-edge" if |nat_pred_bc - F_prev| is below its crop-year's shift. **0 of 133 events are knife-edge (under 5%), so this limitation cannot change the verdict** (`results/06_knife_edge.csv`).
 
+### Phase 4b: trading public USDA news after release (2026-12-10)
+
+Does the price keep drifting the way USDA's revision points once the number is public, an under-reaction a trader could follow? Notebook 06, section 8 (`src/signals.py`; `results/06b_*.csv`, `results/figures/06b_event_path.png`). **Signal** = -sign(F_r - F_prev): USDA cut yield means buy, raised means sell, zero revision means no trade. **Entry** = release-day close. **Primary (pre-registered):** exit 5 trading days later, futures, pooled corn + soy, SEP/OCT/NOV/JAN 2008-2025, one-sided binomial. Futures events are dropped if the release day is a roll day or a roll day falls inside the holding window.
+
+| Test | n | Hit rate | One-sided p | Mean gross / net (bp) | Year-clustered t (p) |
+|---|---|---|---|---|---|
+| **Primary: futures, release close -> +5** | 66 | **39.4%** (26; bar 41) | 0.968 | -21.5 / -31.5 | -1.41 (0.912) |
+| Report day, same 66 events (previous close -> release close) | 66 | 71.2% | < 0.001 | +143.8 / +133.8 | 5.78 (< 0.001) |
+| INFO: futures, +1 | 109 | 48.6% | 0.649 | -11.7 / -21.7 | -1.40 (0.911) |
+| INFO: futures, +10 | 66 | 34.8% | 0.995 | -110.6 / -120.6 | -2.33 (0.984) |
+| INFO: futures +5, corn / soy | 50 / 16 | 44.0% / 25.0% | 0.839 / 0.989 | -8.6 / -103.2 net | |
+| INFO: ETF, every event with ETF data, +1 / +5 / +10 | 112 | 50.9% / 45.5% / 35.7% | 0.46 / 0.85 / 0.999 | net -16.1 / -42.7 / -102.8 | -1.43 / -3.06 / -2.75 |
+
+**Result: no post-release drift.** The primary hit rate is below 50%, so the drift hypothesis fails (p = 0.968). The whole move happens at release: on the same events the report-day return goes USDA's way 71% of the time, +144 bp on average. After that the price gives some of it back: -21 bp by day +5 and -111 bp by day +10 (futures). The ETF shows the same thing on 112 events. Public USDA numbers are priced on release day, and holding them for a week loses money after costs. The reversal (a hit rate below 50%) was not the pre-registered hypothesis, so it is not claimed as a finding. As a two-sided INFO number, 26 of 66 has a lower-tail p of 0.054.
+
+- **The holding-window roll filter removes half the futures events at +5 and +10** (71 of 140: every corn SEP, soy SEP and soy NOV event and 17 of 18 soy JAN, since those releases fall within a week of a contract expiry). The futures primary is therefore mostly corn OCT/NOV/JAN and soy OCT. The ETF rows have no roll jumps and cover all 112 events with ETF data (2010+), and they point the same way.
+- **Event path** (`06b_event_path.png`, 66 futures events with no roll day from day -1 to +10): USDA cuts average +1.31% at the release close, peak near +1.6% at days 2 and 5, and end at +0.44% at day +10. Raises average -1.58% at release and are back to -0.24% by day +10.
+
 ## Future work
 
 - **Terra stopped new observations on 2026-12-01**, so MOD09A1 (our reflectance and NDVI) has no 2027 season. A live version would need VIIRS (e.g. VNP09H1) plus a cross-sensor check against MODIS on the overlap years. The 2003-2025 backtest is unaffected.

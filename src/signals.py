@@ -459,6 +459,128 @@ def verdict_table(primary, clustered_test, robust, link2):
     return table, verdict
 
 
+# ---------- Phase 4b: post-release drift of public USDA news ----------
+# Does the price keep moving the way USDA's revision points after the number is public?
+#   signal = -sign(F_r - F_prev): USDA cut yield -> buy, raised -> sell, zero revision -> no trade
+#   entry  = release-day close (the report is out at noon); exit = close k trading days later
+#   PRIMARY (pre-registered): k = 5, futures, pooled corn + soy, SEP/OCT/NOV/JAN 2008-2025, one-sided binomial.
+#   Futures events are dropped if the release day is a roll day (the Phase 4 rule) or a roll day falls
+#   inside the holding window (release close -> exit close]; the window differs per k.
+
+DRIFT_HORIZONS = [1, 5, 10]
+DRIFT_PRIMARY = 5
+PATH_DAYS = range(-1, 11)   # event path for the figure: day -1 close = 0
+
+
+def forward_returns(prices, release_day, horizons):
+    """{k: (exit day, return from the release-day close to the close k trading days later)}; NaN if the
+    series has no close on the release day or does not reach day +k."""
+    release_day = pd.Timestamp(release_day)
+    out = {k: (pd.NaT, np.nan) for k in horizons}
+    if release_day not in prices.index:
+        return out
+    i = prices.index.get_loc(release_day)
+    for k in horizons:
+        if i + k < len(prices):
+            out[k] = (prices.index[i + k], float(prices.iloc[i + k] / prices.iloc[i] - 1))
+    return out
+
+
+def drift_table(events, inputs):
+    """One row per traded event: signal, report-day returns, and forward returns at each horizon with a
+    roll-in-holding-window flag (futures). Saved as results/06b_drift_events.csv by the notebook."""
+    rows = []
+    for row in events[events["report"].isin(TRADED)].itertuples(index=False):
+        out = {"crop": row.crop, "year": row.year, "report": row.report, "release_date": row.release_date,
+               "yield_rev": row.yield_rev, "signal": -int(np.sign(row.yield_rev)),
+               "fut_ret": row.fut_ret, "roll_in_window": row.roll_in_window, "etf_ret": row.etf_ret}
+        fut = forward_returns(inputs["futures"][row.crop], row.release_date, DRIFT_HORIZONS)
+        etf = forward_returns(inputs["etf"][row.crop], row.release_date, DRIFT_HORIZONS)
+        for k in DRIFT_HORIZONS:
+            exit_day, out[f"fut_ret_{k}"] = fut[k]
+            out[f"fut_exit_{k}"] = exit_day
+            out[f"roll_in_hold_{k}"] = (roll_in_window(row.release_date, exit_day, inputs["rolls"][row.crop])
+                                        if pd.notna(exit_day) else True)
+            out[f"etf_ret_{k}"] = etf[k][1]
+        rows.append(out)
+    return pd.DataFrame(rows)
+
+
+def futures_clean(drift, k):
+    """Futures events usable at horizon k: no roll day on the release day or inside the holding window."""
+    return drift[~drift["roll_in_window"] & ~drift[f"roll_in_hold_{k}"]]
+
+
+def drift_trades(sample, column):
+    """Trade rows for signal x return column: gross = signal x return (bp), net = gross - cost, hit = gross > 0.
+    Zero revisions and missing returns are not trades."""
+    t = sample[(sample["signal"] != 0) & sample[column].notna()][["crop", "year", "report", "signal"]].copy()
+    t["ret"] = sample.loc[t.index, column]
+    t["gross_bp"] = t["signal"] * t["ret"] * 1e4
+    t["net_bp"] = t["gross_bp"] - COST_BP
+    t["hit"] = t["gross_bp"] > 0
+    return t
+
+
+def drift_row(sample, column, **labels):
+    """summary() plus the year-clustered t-test (net P&L > 0 across years)."""
+    t = drift_trades(sample, column)
+    row = summary(t, **labels)
+    _, test = year_clustered(t)
+    row.update(n_years=test["n_years"], mean_of_year_net_bp=test["mean_of_year_net_bp"],
+               t_years=test["t_net"], p_years=test["p_net"])
+    return row
+
+
+def drift_results(drift):
+    """Phase 4b table: the primary (futures, +5), INFO horizons, crops, ETF versions, and the report-day
+    return of the same events (day 0: previous close -> release close) for contrast."""
+    rows = []
+    primary = futures_clean(drift, DRIFT_PRIMARY)
+    rows.append(drift_row(primary, f"fut_ret_{DRIFT_PRIMARY}", test="PRIMARY", price="futures",
+                          window=f"release close -> +{DRIFT_PRIMARY}", crop="both"))
+    rows.append(drift_row(primary, "fut_ret", test="contrast: report day, same events", price="futures",
+                          window="previous close -> release close", crop="both"))
+    for k in DRIFT_HORIZONS:
+        clean = futures_clean(drift, k)
+        for crop in ["both"] + CROPS:
+            part = clean if crop == "both" else clean[clean["crop"] == crop]
+            if k == DRIFT_PRIMARY and crop == "both":
+                continue   # already the primary row
+            rows.append(drift_row(part, f"fut_ret_{k}", test="INFO", price="futures",
+                                  window=f"release close -> +{k}", crop=crop))
+            rows.append(drift_row(part, "fut_ret", test="contrast: report day, same events", price="futures",
+                                  window=f"previous close -> release close (events of +{k})", crop=crop))
+    for k in DRIFT_HORIZONS:
+        with_etf = drift[drift[f"etf_ret_{k}"].notna()]
+        same = futures_clean(with_etf, k)
+        rows.append(drift_row(same, f"etf_ret_{k}", test="INFO", price="ETF, futures' events",
+                              window=f"release close -> +{k}", crop="both"))
+        rows.append(drift_row(with_etf, f"etf_ret_{k}", test="INFO", price="ETF, every event with ETF data",
+                              window=f"release close -> +{k}", crop="both"))
+    table = pd.DataFrame(rows)
+    return table[["test", "price", "window", "crop", "n", "hits", "hit_rate", "bar", "p", "mean_gross_bp",
+                  "mean_net_bp", "n_years", "mean_of_year_net_bp", "t_years", "p_years"]]
+
+
+def event_path(drift, inputs):
+    """Cumulative futures return from the day -1 close to each day in PATH_DAYS, per event (no roll day in
+    (day -1, day +10]), with the revision sign. Long table: crop, year, report, revision, day, cum_ret."""
+    rows = []
+    last = max(PATH_DAYS)
+    for row in drift[~drift["roll_in_window"] & ~drift[f"roll_in_hold_{last}"] & (drift["signal"] != 0)].itertuples():
+        prices = inputs["futures"][row.crop]
+        i = prices.index.get_loc(pd.Timestamp(row.release_date))
+        if i + last >= len(prices):
+            continue
+        base = prices.iloc[i - 1]
+        for day in PATH_DAYS:
+            rows.append({"crop": row.crop, "year": row.year, "report": row.report,
+                         "revision": "USDA cut" if row.yield_rev < 0 else "USDA raised",
+                         "day": day, "cum_ret": float(prices.iloc[i + day] / base - 1)})
+    return pd.DataFrame(rows)
+
+
 # ---------- checks ----------
 
 def check_no_lookahead(events, dates):

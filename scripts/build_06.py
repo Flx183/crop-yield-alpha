@@ -269,7 +269,68 @@ plt.show()
 ''')
 
 md("""
-## 8. Limitation: master's 10-year series filter
+## 8. Phase 4b: can public USDA news be traded after release?
+
+If the market under-reacts at the noon release, the price should keep drifting the way USDA's revision points.
+**signal = -sign(F_r - F_prev)** (USDA cut yield -> buy, raised -> sell, zero revision -> no trade).
+**Entry:** release-day close (the number is public). **Primary (pre-registered):** exit at the close 5 trading
+days later, futures, pooled corn + soy, SEP/OCT/NOV/JAN 2008-2025, one-sided binomial test of the hit rate vs 50%.
+INFO: exits at +1 and +10, ETF version, crops separately. Futures events are dropped if the release day is a
+roll day or a roll day falls inside the holding window (release close -> exit close]. The contrast row is the
+report-day return (previous close -> release close) of the same events with the same signal: how much of the
+move happened at release. Cost 10 bp round trip.
+""")
+
+code('''
+drift = signals.drift_table(events, inputs)
+drift.to_csv(f"{RESULTS}/06b_drift_events.csv", index=False, float_format="%.10g")
+print(f"traded events: {len(drift)}; zero revisions (no trade): {(drift['signal'] == 0).sum()}")
+for k in signals.DRIFT_HORIZONS:
+    dropped = drift["roll_in_window"] | drift[f"roll_in_hold_{k}"]
+    print(f"+{k}: futures events dropped by the roll rule (release day or holding window): {dropped.sum()} of {len(drift)}; "
+          f"by crop x report: {drift[dropped].groupby(['crop', 'report']).size().to_dict()}")
+drift_res = signals.drift_results(drift)
+drift_res.to_csv(f"{RESULTS}/06b_drift_results.csv", index=False)
+p4b = drift_res.iloc[0]
+day0 = drift_res.iloc[1]
+print(f"\\nPRIMARY (+5, futures): n = {p4b['n']}, hits = {p4b['hits']} ({p4b['hit_rate']:.1%}), bar {p4b['bar']}, "
+      f"one-sided p = {p4b['p']:.3f}; mean gross {p4b['mean_gross_bp']:+.1f} bp, net {p4b['mean_net_bp']:+.1f} bp; "
+      f"year-clustered t = {p4b['t_years']:.2f}, p = {p4b['p_years']:.3f}")
+print(f"report day, same events: {day0['hits']}/{day0['n']} ({day0['hit_rate']:.1%}), mean gross {day0['mean_gross_bp']:+.1f} bp")
+fmt(drift_res)
+''')
+
+code('''
+path = signals.event_path(drift, inputs)
+path.to_csv(f"{RESULTS}/06b_event_path.csv", index=False)
+mean_path = path.groupby(["revision", "day"])["cum_ret"].agg(["mean", "sem", "count"]).reset_index()
+fig, ax = plt.subplots(figsize=(9, 4.5))
+PATH_COLOR = {"USDA cut": "#257de0", "USDA raised": "#d6336c"}
+for revision, g in mean_path.groupby("revision"):
+    ax.fill_between(g["day"], 100 * (g["mean"] - g["sem"]), 100 * (g["mean"] + g["sem"]), color=PATH_COLOR[revision],
+                    alpha=0.12, linewidth=0)
+    ax.plot(g["day"], 100 * g["mean"], color=PATH_COLOR[revision], linewidth=2, marker="o", markersize=5,
+            label=f"{revision} (n {g['count'].iloc[0]})")
+    ax.annotate(f"{revision} {100 * g['mean'].iloc[-1]:+.2f}%", (g["day"].iloc[-1], 100 * g["mean"].iloc[-1]),
+                xytext=(6, 0), textcoords="offset points", va="center", fontsize=9, color=INK)
+ax.axhline(0, color=INK_2, linewidth=0.8)
+ax.axvline(0, color="#bdbdbd", linewidth=0.8, linestyle="--")
+ax.text(0.1, ax.get_ylim()[1] * 0.92, "release day", fontsize=8, color=INK_2)
+style(ax, "Futures around USDA releases: mean cumulative return from the day -1 close (band = 1 SE)",
+      "cumulative return (%)")
+ax.set_xlabel("trading days from the release (0 = release-day close)", color=INK_2)
+ax.set_xticks(list(signals.PATH_DAYS))
+ax.set_xlim(-1.3, 12.5)
+ax.legend(frameon=False, loc="lower left")
+fig.tight_layout()
+fig.savefig(f"{FIGURES}/06b_event_path.png", dpi=130)
+plt.show()
+print("events: no roll day from day -1 to day +10, nonzero revision")
+mean_path.pivot(index="day", columns="revision", values="mean").mul(100).round(2)
+''')
+
+md("""
+## 9. Limitation: master's 10-year series filter
 
 `build_master` keeps only county-crop series with 10+ yield years in 2003-2025, a look-ahead in sample
 selection. Not rebuilt (user, STOP 1). Cheap bound: per crop x test year, the acre share of county-years the
@@ -291,7 +352,7 @@ display(shares.groupby("crop")[["acre_share_dropped", "max_shift_bu"]].agg(["mea
 ''')
 
 md("""
-## 9. Phase 4 verdict (README table)
+## 10. Phase 4 verdict (README table)
 
 First 3 pass -> PASS (a tradable signal, before frictions beyond the cost assumption). Hit rate above 50% but
 not significant -> WEAK. Hit rate <= 50% -> FAIL.

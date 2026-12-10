@@ -114,6 +114,10 @@ Phase 4 (trading test): Step 3 DONE 2026-12-10, at STOP 2 (user reviews README "
   ENS_bc 59.4% p 0.019 net +57.9 = INFO only (not pre-registered, ~10 signals). ORACLE_bc 63.9%.
   B0_bc 51.9% net +24.1. Production revisions change nothing (market link 69.7% vs 69.4% yield).
 - Notebook notebooks/06_trading.ipynb (builder scripts/build_06.py; ~4 s); tables results/06_*.csv.
+- Phase 4b (post-release drift, notebook 06 section 8, README subsection, results/06b_*.csv): signal =
+  -sign(revision), entry release close. PRIMARY +5 futures: 26/66 = 39.4%, p 0.968, net -31.5 bp -> NO
+  DRIFT (report day same events 71%, +144 bp; gives back -21 bp by +5, -111 by +10; ETF n 112 same way).
+  Holding-window roll filter drops 71/140 at +5/+10 (all corn SEP, soy SEP/NOV, 17/18 soy JAN).
 - Step 1-2 (STOP 1):
 - Primary (pre-registered): B2D_bc return hit rate, futures, new roll rule, pooled corn+soy SEP/OCT/NOV/JAN
   2008-2025, one-sided binomial. n = 133 of 140 (7 dropped by the roll rule) -> bar 77 hits (57.9%).
