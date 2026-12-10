@@ -1,0 +1,5 @@
+crop,price,n,share_us_same_sign_as_sa,hit_against_us_change,p_us,hit_against_sa_rev,p_sa,n_signs_agree,sa_hit_signs_agree,n_signs_differ,sa_hit_signs_differ
+soy,fut,57,0.5263,0.5439,0.2983,0.614,0.05558,30,0.6667,27,0.5556
+soy,etf,51,0.5882,0.4314,0.8688,0.5294,0.3899,30,0.5,21,0.5714
+corn,fut,55,0.6182,0.5455,0.295,0.6,0.0885,34,0.6176,21,0.5714
+corn,etf,54,0.6296,0.537,0.3417,0.5741,0.1704,34,0.5882,20,0.55

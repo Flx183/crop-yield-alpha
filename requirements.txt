@@ -12,3 +12,4 @@ scipy
 plotly
 yfinance
 kaleido
+xlrd

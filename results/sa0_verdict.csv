@@ -1,0 +1,4 @@
+question,result,got
+Q1 data,GO,see sa0_q1_*
+"Q2 market link, soy",GREY,"futures 46/80 = 57.5%, p 0.109; ETF 37/72 = 51.4%, p 0.453"
+"Q2 market link, corn",STOP,"futures 40/74 = 54.1%, p 0.281; ETF 38/73 = 52.1%, p 0.408"

@@ -1,0 +1,12 @@
+check,expected,got,result
+season_year(2025-12-09),2025/26,2025/26,PASS
+season_year(2026-01-12),2025/26,2025/26,PASS
+season_year(2025-09-12),2024/25,2024/25,PASS
+"against(+2, -0.01)",True,True,PASS
+"against(-1, -0.01)",False,False,PASS
+"against(+1, 0.0) zero return = miss",False,False,PASS
+"against(0, 0.02) no event",True,True,PASS
+"smoothing sign hand series [0,2,0,-1,-3]","[nan, nan, 1, 1, -1]","[nan, nan, 1, 1, -1]",PASS
+smoothing sign uses only earlier releases (300 random SA rows),0,0,PASS
+SA revision = Brazil + Argentina (all events),0,0,PASS
+no futures return on a roll day,0,0,PASS

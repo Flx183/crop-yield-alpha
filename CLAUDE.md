@@ -137,8 +137,20 @@ Phase 4 (trading test): Step 3 DONE 2026-12-10, at STOP 2 (user reviews README "
   AUG INFO). B_COND: zero G+E change -> no trade (corn OCT 7/16, NOV 6/18; soy OCT 5, NOV 10): G+E is
   flat late season and Crop Progress stopped after 2025-09-28 (shutdown).
 
+South America Gate 0 (2026-12-10, at STOP: user reviews README "South America Gate 0"). Code src/sa/.
+- Q1 GO: data/raw/sa/wasde_vintages.csv = 200 WASDEs 2010-01..2026-11 (first print; ESMIS txt/xls since
+  usda.gov CSVs give 403; xlrd added). Missing only never-published Oct 2013, Jan 2019, Oct 2025. 12/12 checks
+  PASS (Jan 2026 Brazil soy 178.0, Dec 2025 175.0, Jan 2025 169.0 = Dec 2024; in-report last-month 1092/1092).
+  Run: python -m src.sa.load_wasde [list|download|parse] (download ~10 min), python -m src.sa.gate0 (~5 s).
+- Season year = crop in ground/harvest (Oct-Dec Y -> Y/Y+1, Jan-Sep -> (Y-1)/Y). Main sample DEC, FEB-JUL.
+- Q2 (futures decide, Phase 4 roll rule): soy 46/80 = 57.5% p 0.109 GREY; corn 40/74 = 54.1% STOP; ETF
+  51-52%. Link only when US ending stocks also changed (61%/60%); unchanged 48%/37%. Mean "against" return
+  +30 bp (t p 0.013 soy). By the pre-set rule the idea closes (no crop GO); soy GREY = user's call.
+- Q3: smoothing calls the SA revision sign 69% soy / 77% corn; Brazil up 66-67%; betting on them = 51% on
+  report day (priced). Conab (c) skipped: no vintage series (PDF bulletins only).
+
 ## Open questions for the user
-- (none)
+- South America Gate 0: soy is GREY (57.5%, p 0.11), corn STOP. Close the idea, or not?
 
 ## Later (outside Phase 2)
 - Later (not Phase 4, user 2026-12-10; bound in README): rebuild master WITHOUT build_master's 10-year series filter (look-ahead in sample

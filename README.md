@@ -321,6 +321,83 @@ Does the price keep drifting the way USDA's revision points once the number is p
 - **The holding-window roll filter removes half the futures events at +5 and +10** (71 of 140: every corn SEP, soy SEP and soy NOV event and 17 of 18 soy JAN, since those releases fall within a week of a contract expiry). The futures primary is therefore mostly corn OCT/NOV/JAN and soy OCT. The ETF rows have no roll jumps and cover all 112 events with ETF data (2010+), and they point the same way.
 - **Event path** (`06b_event_path.png`, 66 futures events with no roll day from day -1 to +10): USDA cuts average +1.31% at the release close, peak near +1.6% at days 2 and 5, and end at +0.44% at day +10. Raises average -1.58% at release and are back to -0.24% by day +10.
 
+## South America Gate 0 (2026-12-10)
+
+New idea after Phase 4: in the US our signal cannot call USDA's revisions because USDA has field surveys. In South America USDA is weaker (Irwin, Isengildina Massa, Karali, *Food Policy*: WASDE Brazil/Argentina forecasts beat last year's crop only from about Jan-Feb, Brazil is underestimated, and revisions are positively correlated). This gate is a market check with free data, done before any satellite work. Code: `src/sa/load_wasde.py` (vintages) and `src/sa/gate0.py` (Q1-Q3). Tables: `results/sa0_*.csv`. Figure: `results/figures/sa0_scatter.png`.
+
+| Question | Go | Stop | Got |
+|---|---|---|---|
+| Q1 data | 2010+ vintages for both countries and crops | large gaps | **GO.** All 200 WASDEs Jan 2010 - Nov 2026, Brazil + Argentina, corn + soy, first print. Missing: only the 3 releases that were never published (Oct 2013, Jan 2019, Oct 2025 shutdowns). |
+| Q2 market link, soy | price moves against the revision > 60%, p < 0.05 | <= 55% | **GREY.** Futures 46/80 = 57.5%, p 0.109. ETF 37/72 = 51.4%, p 0.453. |
+| Q2 market link, corn | same | same | **STOP.** Futures 40/74 = 54.1%, p 0.281. ETF 38/73 = 52.1%, p 0.408. |
+| Q3 public predictability | info | info | Smoothing calls the sign of the next South America revision in 69% (soy) and 77% (corn) of cases. Brazil is revised up 66-67% of the time. Betting on those predicted revisions wins on report day only 51% of the time. |
+
+**Verdict: no crop reaches Go, so by the pre-set rule the South America idea closes here.** Soy is GREY, not STOP, so that call is yours. The soy link exists only on report days when USDA also changed US ending stocks (35/57 = 61.4%, p 0.056). On days when US stocks were unchanged it vanishes (11/23 = 47.8%). The ETF does not confirm it in either subset.
+
+### Q1: vintage table (`data/raw/sa/wasde_vintages.csv`; checks `results/sa0_q1_checks.csv`, 12/12 PASS)
+
+- **Source.** USDA ESMIS release files (txt where available, otherwise the xls of 2010-2016): the reports as published on release day. usda.gov's "historical WASDE data" CSVs refuse automated downloads (HTTP 403).
+- **User checks.** Jan 2026 Brazil soy 2025/26 = 178.0, and Dec 2025 = 175.0. Jan 2025 Brazil soy 2024/25 = 169.0, unchanged from Dec 2024 (revision 0). All PASS.
+- **Internal check.** Each report repeats last month's projection-year number next to this month's. That number equals our previous-release vintage in 1092/1092 rows, for production and for ending stocks. Spot check from the raw text: Argentina soy 2022/23 went 41 -> 33 -> 27 -> 27 (Feb-May 2023).
+- **Reissues dropped.** Dec 2018 (reissued Dec 14) and Nov 2019 (listed 3 times): the numbers are identical. Two listing entries are press notices, not WASDEs (2010-12-15, 2014-01-23). WASDE numbers 478-677 have no gap (200 releases).
+- **Zero revisions, season year** (revisions counted from Feb 2010):
+
+| Series | All months: zero / revisions | Up / down | Main sample: zero / 118 |
+|---|---|---|---|
+| Brazil soy | 119 / 199 (59.8%) | 53 / 27 | 59 (50.0%) |
+| Argentina soy | 114 / 199 (57.3%) | 26 / 59 | 61 (51.7%) |
+| Brazil corn | 115 / 199 (57.8%) | 56 / 28 | 66 (55.9%) |
+| Argentina corn | 129 / 199 (64.8%) | 35 / 35 | 68 (57.6%) |
+| Brazil + Argentina, soy / corn (main) | | | 36 / 42 (no event) |
+
+### Q2: does the market care? (`results/sa0_q2.csv`, `sa0_q2_sample.csv`, `sa0_q2_us.csv`, `sa0_events.csv`)
+
+**Event:** a release in the main sample (DEC, FEB-JUL: no new US corn/soy Crop Production numbers). **Signal:** the sign of the Brazil + Argentina production revision for the same crop. **Return:** previous close -> release-day close. **Hit:** the price moved against the revision; a zero return counts as a miss. Futures use the Phase 4 roll rule, which dropped 2 events per crop. The ETFs start in 2010-06 (CORN) and 2012-02 (SOYB, first event).
+
+| Sample (futures unless noted) | Soy: against / n | Soy p | Corn: against / n | Corn p |
+|---|---|---|---|---|
+| **Main, futures** | **46 / 80 = 57.5%** | 0.109 | **40 / 74 = 54.1%** | 0.281 |
+| Main, ETF | 37 / 72 = 51.4% | 0.453 | 38 / 73 = 52.1% | 0.408 |
+| Main, US ending stocks unchanged | 11 / 23 = 47.8% | 0.661 | 7 / 19 = 36.8% | 0.916 |
+| Main, US ending stocks changed | 35 / 57 = 61.4% | 0.056 | 33 / 55 = 60.0% | 0.089 |
+| ETF, US unchanged / changed | 47.6% / 52.9% | | 36.8% / 57.4% | |
+| Mean return, revision up / down (bp) | -14.6 / +44.3 | | -13.3 / +54.8 | |
+| Mean return in the "against" direction (bp, t-test p) | +29.8 (0.013) | | +30.1 (0.066) | |
+| By month, futures: DEC FEB MAR APR MAY JUN JUL | 1/5, 6/12, 5/14, 8/13, 9/13, **11/13**, 6/10 | | 0/4, 8/13, 6/10, 4/14, 8/12, 7/11, 7/10 | |
+| INFO: all months (adds JAN, AUG-NOV) | 65 / 116 = 56.0% | 0.114 | 59 / 113 = 52.2% | 0.353 |
+| INFO: projection year instead of season year | 21 / 47 = 44.7% | 0.809 | 19 / 45 = 42.2% | 0.884 |
+| INFO: soy + corn pooled, futures / ETF | 86 / 154 = 55.8% (p 0.085) / 51.7% | | | |
+
+- **The US-stocks split.** On release days when US stocks also changed (72-75% of events), trading against the *US* change alone hits only 54% (soy 31/57, corn 30/55), and the US and South America changes have the same sign only 53-63% of the time. So the US change does not simply stand in for the South America revision. The unchanged subset is small (19-23 events) and goes the wrong way. My reading: the market responds on busy reports, not to the South America number alone.
+- **Size vs sign.** The hit rate is weak, but the average return leans the right way: about +30 bp in the "against" direction (t-test p 0.013 soy, 0.066 corn; ETF 0.017 / 0.034). Rank correlation of revision % vs return: soy -0.18, corn -0.27. A few big revisions move the price; most small ones do not. This is INFO; the gate is the hit rate.
+- **Soy June, 11/13 (p 0.011),** is 1 of 14 month cells. It is not a finding.
+
+### Q3: how predictable are the revisions from public information? (`results/sa0_q3.csv`)
+
+Nonzero season-year revisions, 2010-2026. Smoothing = the same sign as the last nonzero revision of the same marketing year, from earlier releases only (look-ahead test 0/300).
+
+| Rule | Brazil soy | Argentina soy | SA soy | Brazil corn | Argentina corn | SA corn |
+|---|---|---|---|---|---|---|
+| (a) Smoothing, all months | 59/71 = 83% | 54/71 = 76% | 76/110 = 69% | 63/73 = 86% | 45/60 = 75% | 84/109 = 77% |
+| (a) Smoothing, main sample | 46/56 = 82% | 40/51 = 78% | 54/78 = 69% | 40/47 = 85% | 37/46 = 80% | 56/73 = 77% |
+| (b) Revised up, all months | 53/80 = 66% (p 0.002) | 26/85 = 31% | 59/120 = 49% | 56/84 = 67% (p 0.001) | 35/70 = 50% | 70/116 = 60% |
+| (b) Revised up, main sample | 36/59 = 61% (p 0.059) | 20/57 = 35% | 40/82 = 49% | 36/52 = 69% (p 0.004) | 24/50 = 48% | 45/76 = 59% |
+| INFO: report-day futures hit when betting on the predicted SA revision (all main releases) | | | smoothing 56/110 = 51% | | | smoothing 55/107 = 51% |
+
+- **The paper's findings reproduce.** USDA's revisions are strongly serially correlated, and Brazil is revised up about two times in three. Argentina soy is revised *down* two times in three, so "always up" fails for the soy total.
+- **Public predictability is high, and it is priced.** Trading the smoothing forecast wins on 51% of report days for both crops. "Always up" (bet the price falls) wins 46% (soy) and 54% (corn). To be worth anything, a satellite signal would have to beat 69-77% on the revision sign and then also find a market that has not priced it. Phase 4 showed the second step is where the US version failed.
+- **(c) Conab gap: skipped.** There is no vintage Conab series to download. The open-data portal (portaldeinformacoes.conab.gov.br) is a JavaScript app with an undocumented API, and its tables are the latest revised series. Survey-by-survey numbers are only in the monthly PDF bulletins (12 a year, about 200 since 2010), and the release dates would also have to be collected by hand. Doing it would mean transcribing about 400 numbers by hand.
+
+### Choices I made
+
+1. **ESMIS release files instead of the usda.gov CSVs** (403 for automated requests). They are the reports themselves, which is exactly "as first published". Text parser for 2010 and 2016+, Excel (`xlrd`, added to requirements.txt) for 2010-2016. Both go through one parser.
+2. **"Current marketing year" = season year:** the crop in the ground or being harvested (Oct-Dec of Y -> Y/Y+1; Jan-Sep of Y -> (Y-1)/Y). It is the same as USDA's projection year from Dec to Apr. In May-Jul it is the year just harvested, not the brand-new projection that nothing has been planted for. The projection-year version is reported as INFO and is weaker (45% / 42%).
+3. **One signal per release and crop:** Brazil + Argentina revisions summed in million t. Zero sum -> no event. The scatter uses % of the previous combined estimate.
+4. **Futures decide the gate row and the ETF confirms**, as in Phase 4. Zero return = miss; one-sided binomial.
+5. **"US ending stocks changed"** = any US marketing year shown in both releases changed, read from the world table's US row (million t). One million bushels is 0.025-0.027 Mt, so every change of 1 million bushels or more shows at 2 decimals.
+6. **Smoothing history** uses every earlier release of the same marketing year, including the months before it became the season year. It is scored only on nonzero season-year revisions.
+7. **Main sample per the prompt.** JAN and AUG-NOV are INFO only. JAN coincides with the US Annual Crop Production report.
+
 ## Future work
 
 - **Terra stopped new observations on 2026-12-01**, so MOD09A1 (our reflectance and NDVI) has no 2027 season. A live version would need VIIRS (e.g. VNP09H1) plus a cross-sensor check against MODIS on the overlap years. The 2003-2025 backtest is unaffected.

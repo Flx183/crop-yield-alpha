@@ -1,0 +1,9 @@
+crop,country,sample,first_release,last_release,n_releases,n_revisions,n_zero,share_zero,n_up,n_down,mean_abs_nonzero_pct
+corn,Argentina,all months,2010-01-12,2026-11-10,200,199,129,0.6482,35,35,4.988
+corn,Argentina,"main (DEC, FEB-JUL)",2010-01-12,2026-11-10,118,118,68,0.5763,24,26,5.009
+corn,Brazil,all months,2010-01-12,2026-11-10,200,199,115,0.5779,56,28,2.542
+corn,Brazil,"main (DEC, FEB-JUL)",2010-01-12,2026-11-10,118,118,66,0.5593,36,16,2.892
+soy,Argentina,all months,2010-01-12,2026-11-10,200,199,114,0.5729,26,59,3.157
+soy,Argentina,"main (DEC, FEB-JUL)",2010-01-12,2026-11-10,118,118,61,0.5169,20,37,3.514
+soy,Brazil,all months,2010-01-12,2026-11-10,200,199,119,0.598,53,27,1.582
+soy,Brazil,"main (DEC, FEB-JUL)",2010-01-12,2026-11-10,118,118,59,0.5,36,23,1.551

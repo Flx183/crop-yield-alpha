@@ -1,0 +1,29 @@
+rule,sample,crop,series,n,hits,hit_rate,p_one_sided
+(a) smoothing: same sign as last nonzero revision,all months,corn,Argentina,60,45,0.75,6.726e-05
+(b) bias: revised up,all months,corn,Argentina,70,35,0.5,0.5475
+(a) smoothing: same sign as last nonzero revision,all months,corn,Brazil,73,63,0.863,7.768e-11
+(b) bias: revised up,all months,corn,Brazil,84,56,0.6667,0.001493
+(a) smoothing: same sign as last nonzero revision,all months,corn,SA,109,84,0.7706,6.08e-09
+(b) bias: revised up,all months,corn,SA,116,70,0.6034,0.01614
+(a) smoothing: same sign as last nonzero revision,all months,soy,Argentina,71,54,0.7606,6.263e-06
+(b) bias: revised up,all months,soy,Argentina,85,26,0.3059,0.9999
+(a) smoothing: same sign as last nonzero revision,all months,soy,Brazil,71,59,0.831,6.739e-09
+(b) bias: revised up,all months,soy,Brazil,80,53,0.6625,0.002434
+(a) smoothing: same sign as last nonzero revision,all months,soy,SA,110,76,0.6909,3.846e-05
+(b) bias: revised up,all months,soy,SA,120,59,0.4917,0.6078
+(a) smoothing: same sign as last nonzero revision,main,corn,Argentina,46,37,0.8043,2.028e-05
+(b) bias: revised up,main,corn,Argentina,50,24,0.48,0.6641
+(a) smoothing: same sign as last nonzero revision,main,corn,Brazil,47,40,0.8511,5.355e-07
+(b) bias: revised up,main,corn,Brazil,52,36,0.6923,0.003894
+(a) smoothing: same sign as last nonzero revision,main,corn,SA,73,56,0.7671,2.634e-06
+(b) bias: revised up,main,corn,SA,76,45,0.5921,0.06769
+(a) smoothing: same sign as last nonzero revision,main,soy,Argentina,51,40,0.7843,2.852e-05
+(b) bias: revised up,main,soy,Argentina,57,20,0.3509,0.9918
+(a) smoothing: same sign as last nonzero revision,main,soy,Brazil,56,46,0.8214,6.227e-07
+(b) bias: revised up,main,soy,Brazil,59,36,0.6102,0.05874
+(a) smoothing: same sign as last nonzero revision,main,soy,SA,78,54,0.6923,0.0004505
+(b) bias: revised up,main,soy,SA,82,40,0.4878,0.6297
+"INFO return hit, (a) smoothing sign",main futures (all releases),soy,SA,110,56,0.5091,0.462
+"INFO return hit, (b) up always (bet price down)",main futures (all releases),soy,SA,116,53,0.4569,0.8465
+"INFO return hit, (a) smoothing sign",main futures (all releases),corn,SA,107,55,0.514,0.4234
+"INFO return hit, (b) up always (bet price down)",main futures (all releases),corn,SA,116,63,0.5431,0.2017
