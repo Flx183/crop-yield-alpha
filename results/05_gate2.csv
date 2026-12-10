@@ -1,0 +1,8 @@
+Check,Pass,Fail,Got
+"CNN county RMSE below B2D, 8 cells, all years",">= 6 of 8, incl. corn SEP and OCT",<= 2 of 8,3 of 8; corn SEP and OCT both below: False
+"Same, holdout 2014-2025",>= 6 of 8,<= 2 of 8,2 of 8
+Leakage test (CNN tensors) + planted-leak control,"exact match, leak caught",any mismatch,"22/22 identical, leak caught 22/22 (src.cnn test)"
+"CNN beats B2D in k of n years, corn SEP (binomial p)",info,info,12/18 (p = 0.119)
+"National: CNN vs the bar's national column, per cell",info,info,CNN below the bar in 2 of 8
+"ENS vs CNN and B2D (county RMSE, cells of 8)",info,info,"ENS below CNN in 8, below B2D in 8 (all years); below B2D in 8 (holdout)"
+CNN 2025 error vs its typical year,info,info,corn AUG 0.87x; corn SEP 0.89x; corn NOV 0.88x; soy AUG 1.09x; soy SEP 1.12x; soy NOV 1.17x

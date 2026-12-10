@@ -55,11 +55,49 @@ Phase 2 (baselines + scoring harness): DONE, approved 2026-12-10. README "Phase 
   models but ORACLE/USDA: corn 8.36 B2D/5.85 B1/4.88 B2D/5.06 B1, soy 1.83/1.96 B2D/1.90 B1T/2.00 B2D.
   USDA corn NOV 1.87; ORACLE corn ~2.05, soy 0.60.
 - B1T corn still drifts: error slope -0.59..-0.80 bu/acre/yr without 2012, from LST_Day (rule-3b test
-  features rise ~0.05 C/yr). Notebook notebooks/04_baselines.ipynb (scratchpad builder; ~10 s).
+  features rise ~0.05 C/yr). Notebook notebooks/04_baselines.ipynb (builder: scripts/build_04.py; ~10 s).
 Pre-Phase 3 sensor check (2026-12-10, src/sensor_check.py, results/sensor_*): B1T's LST_Day drift is
 NOT orbit drift. Day gap (LST_Day - tmmx): flat 2003-21, no 2022-25 step (p 0.28) -> weather, but swings
 (low 2010-13). Night gap: slope +0.023 C/yr (p 0.011), no step -> slow drift, linear (rule 3b removes it).
-NIR 2025 is 2.7 SD above the crop line (NDVI 0.8 SD): sensor suspect, 2025 only. Awaiting user review.
+NIR 2025 is 2.7 SD above the crop line (NDVI 0.8 SD): sensor suspect, 2025 only. Closed (user, Phase 3 prompt).
+
+Phase 3 (histogram CNN, Gate 2): DONE 2026-12-10. Gate 2 = FAIL for the CNN alone (user, after STOP 2: the
+stricter row decides; holdout 2014-25 = 2/8 cells, all years 3/8 would be GREY). Dev overstated it (7/8).
+PHASE 4 MODELS (user decision): B2D = primary. ENS = secondary, clearly labelled (plain CNN + B2D average,
+defined before the holdout; beat B2D in 8/8 cells on the holdout). B0, B1 = benchmarks. No best-per-cell
+picking; CNN alone and CNN_L are not Phase 4 models.
+- Step 0: README sensor result + "Phase 3 notes" (report 2025 separately). B1G (src/b1g.py, INFO, not in
+  the bar; results/predictions/B1G.csv): B1 + rule-3b gridMET tmmx/tmmn months (last day + 2 < release).
+  County OOS R2 AUG/SEP/OCT/NOV corn B1G 0.352/0.424/0.439/0.428 vs B1T 0.347/0.446/0.449/0.434 (B1
+  0.284/0.438/0.468/0.454); soy B1G 0.104/0.323/0.359/0.352 vs B1T 0.148/0.392/0.405/0.396 (B1 0.197/
+  0.329/0.355/0.348). Air temp explains LST's corn AUG gain, not its soy gain. B1G corn drifts like B1T
+  (slope no-2012 -0.33..-0.71) and has bias +3.0..+3.8, mostly early folds (2008, 2010, 2014-15).
+- Step 1: src/cnn.py (python -m src.cnn test: 13/13 PASS). Leakage 22/22 identical (2012/2018/2025, 2
+  crops x reports), planted leak (rule 3b + scaling fitted on years <= Y) caught 22/22; rows = B2D in all
+  140 folds; overfit 256 rows MSE 0.0044; 16,113 params; 0.98 s/epoch at corn NOV 2025 (17,478 rows, MPS);
+  NaN fills 0.4-0.7% of cells.
+- Step 2 (python -m src.cnn dev; results/05_dev_epoch_curve.csv, 05_dev_table.csv): E = 14 (mean val MSE
+  0.633; the curve is noisy, near-ties at 45, 31, 11). Corn SEP 2008-13: CNN OOS R2 0.615 / RMSE 18.00 vs
+  B2D 0.588 / 18.63, B1 0.519; beats B2D 3/6 yrs. Seed spread: single-seed OOS R2 0.413-0.637 (std 0.124).
+  The spread is in each year's LEVEL (2012 mean error -27 vs +12 across seeds); within-year r is stable
+  across seeds and above B2D in 5/6 years. No fix (pre-set rule: > 0.03 below B2D).
+- Deviations (README, decided after dev, before holdout): 5 seeds (0-4); INFO model CNN_L = CNN - m(CNN)
+  + m(B1) per crop x report x year (m = acre-weighted mean). Frozen: 32 bins, 16/32/32, Dropout 0.25, E = 14.
+- Step 3 (python -m src.cnn full / finish): CNN.csv, ENS.csv (CNN+B2D)/2, CNN_L.csv; parts in
+  results/predictions/CNN_parts, corn SEP weights in results/models/cnn_corn_SEP (*.pt). 595 min (laptop
+  slept; ~75 min awake). Checks PASS: same rows as all 11 models, no NaN, CNN_L hand test, CNN_L r = CNN r
+  (4e-16 in memory; CSVs keep 10 digits). Seed-level SD (label-free) NOT smaller in holdout in 5/8 cells.
+- Step 4: notebooks/05_cnn.ipynb (~40 s; builder scripts/build_05.py), results/05_*.csv, figures/05_*.png.
+  Gate 2: CNN RMSE < B2D in 3/8 cells all years (corn AUG, SEP, NOV), 2/8 holdout (corn SEP, NOV); soy
+  never. Leakage 22/22 + leak caught. -> FAIL (see above).
+  CNN OOS R2 corn .418/.564/.542/.531, soy .219/.430/.424/.431. ENS beats CNN and B2D in 8/8 cells (all
+  years and holdout): corn .461/.574/.581/.557, soy .325/.488/.492/.483; national below bar 6/8.
+  Dev overstated the CNN (7/8 cells on 2008-13). Ablation corn SEP: Jul/Aug 0.20/0.21 R2, b02 .065,
+  LST_Day .056, NDVI .046, LST_Night 0. CNN drift slope no-2012 -0.17..+0.04. 2025: corn 0.88x typical,
+  soy 1.1-1.2x (B2D similar).
+- ENS tests (results/05_ens_tests.csv): beats B2D per year, holdout: corn 8/12, 12/12, 10/11, 11/12; soy
+  8/12, 6/12, 7/11, 10/12 (soy SEP/OCT weak). CNN-B2D county error corr 0.80-0.86, similar error SDs ->
+  averaging gains 0.7-7.3% RMSE. National: ENS loses only corn OCT (5.05 vs B2D 4.88) and NOV (5.61 vs B1 5.06).
 
 ## Open questions for the user
 - (none)
@@ -75,5 +113,10 @@ NIR 2025 is 2.7 SD above the crop line (NDVI 0.8 SD): sensor suspect, 2025 only.
   anomaly in Phase 4.
 - Terra stopped new observations on 2026-12-01: MOD09A1 has no 2027 season. A live version needs VIIRS
   (e.g. VNP09H1) + a cross-sensor check. The 2003-2025 backtest is unaffected. In README future work.
+- CNN level instability: the seed spread of the year level did not shrink in the holdout (5/8 cells larger).
+  Idea: train the CNN on within-year demeaned targets (ranking only) and take the year level from another
+  model (B1 or B2D), past-only.
+- Long runs: caffeinate -i does NOT prevent sleep when the lid is closed (Phase 3 run: 595 min instead of
+  ~75). Keep the lid open and the Mac on power.
 - Phase 4: B0 got the JAN revision direction right 13/17. Also: roll-date fix, production revisions,
   hyperparameter search, CDL crop mask, past-only county means for XGBoost.
