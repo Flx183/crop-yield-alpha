@@ -1,0 +1,257 @@
+crop,year,report,release_date,status,entry_day,fade,day_move_pct,after_move_pct,gross_bp,net_bp,hit,source
+corn,2000,AUG,2000-08-11,ok,2000-08-11,1,-1.41044,1.57368,157.368,147.368,True,futures
+corn,2000,SEP,2000-09-12,roll day in window,,,,,,,,futures
+corn,2000,OCT,2000-10-12,ok,2000-10-12,-1,0.375469,1.24688,-124.688,-134.688,False,futures
+corn,2000,NOV,2000-11-09,ok,2000-11-09,1,-1.05386,-0.946746,-94.6746,-104.675,False,futures
+corn,2000,JAN,2001-01-11,no close on release day,,,,,,,,futures
+corn,2001,AUG,2001-08-10,ok,2001-08-10,-1,1.83486,-2.47748,247.748,237.748,True,futures
+corn,2001,SEP,2001-09-14,roll day in window,,,,,,,,futures
+corn,2001,OCT,2001-10-12,ok,2001-10-12,1,-0.596659,-3.72149,-372.149,-382.149,False,futures
+corn,2001,NOV,2001-11-09,ok,2001-11-09,-1,2.25,0.733496,-73.3496,-83.3496,False,futures
+corn,2001,JAN,2002-01-11,ok,2002-01-11,-1,1.98511,3.89294,-389.294,-399.294,False,futures
+corn,2002,AUG,2002-08-12,ok,2002-08-12,-1,4.1958,2.01342,-201.342,-211.342,False,futures
+corn,2002,SEP,2002-09-12,roll day in window,,,,,,,,futures
+corn,2002,OCT,2002-10-11,ok,2002-10-11,1,-1.88867,3.03951,303.951,293.951,True,futures
+corn,2002,NOV,2002-11-12,ok,2002-11-12,-1,1.06045,3.88248,-388.248,-398.248,False,futures
+corn,2002,JAN,2003-01-10,ok,2003-01-10,1,-3.59343,-0.958466,-95.8466,-105.847,False,futures
+corn,2003,AUG,2003-08-12,ok,2003-08-12,-1,4.8926,1.47895,-147.895,-157.895,False,futures
+corn,2003,SEP,2003-09-11,roll day in window,,,,,,,,futures
+corn,2003,OCT,2003-10-10,ok,2003-10-10,1,-2.48027,-0.924855,-92.4855,-102.486,False,futures
+corn,2003,NOV,2003-11-12,ok,2003-11-12,-1,3.33333,-3.7461,374.61,364.61,True,futures
+corn,2003,JAN,2004-01-12,ok,2004-01-12,-1,5.77689,3.67232,-367.232,-377.232,False,futures
+corn,2004,AUG,2004-08-12,ok,2004-08-12,1,-1.24575,5.16055,516.055,506.055,True,futures
+corn,2004,SEP,2004-09-10,roll day in window,,,,,,,,futures
+corn,2004,OCT,2004-10-12,ok,2004-10-12,1,-1.0989,2.22222,222.222,212.222,True,futures
+corn,2004,NOV,2004-11-12,ok,2004-11-12,-1,1.39417,-0.375,37.5,27.5,True,futures
+corn,2004,JAN,2005-01-12,ok,2005-01-12,1,-3.02297,-1.37157,-137.157,-147.157,False,futures
+corn,2005,AUG,2005-08-12,ok,2005-08-12,1,-3.22222,-3.44432,-344.432,-354.432,False,futures
+corn,2005,SEP,2005-09-13,roll day in window,,,,,,,,futures
+corn,2005,OCT,2005-10-12,ok,2005-10-12,-1,1.60494,-1.94411,194.411,184.411,True,futures
+corn,2005,NOV,2005-11-10,ok,2005-11-10,1,-0.768246,-0.774194,-77.4194,-87.4194,False,futures
+corn,2005,JAN,2006-01-12,ok,2006-01-12,1,-0.815851,-3.64277,-364.277,-374.277,False,futures
+corn,2006,AUG,2006-08-11,ok,2006-08-11,1,-5.86387,-2.22469,-222.469,-232.469,False,futures
+corn,2006,SEP,2006-09-12,roll day in window,,,,,,,,futures
+corn,2006,OCT,2006-10-12,ok,2006-10-12,-1,5.01761,5.95138,-595.138,-605.138,False,futures
+corn,2006,NOV,2006-11-09,ok,2006-11-09,1,-2.16632,0.428571,42.8571,32.8571,True,futures
+corn,2006,JAN,2007-01-12,ok,2007-01-12,-1,5.31208,1.9546,-195.46,-205.46,False,futures
+corn,2007,AUG,2007-08-10,ok,2007-08-10,-1,0.225734,-1.35135,135.135,125.135,True,futures
+corn,2007,SEP,2007-09-12,roll day in window,,,,,,,,futures
+corn,2007,OCT,2007-10-12,ok,2007-10-12,-1,2.10909,5.48433,-548.433,-558.433,False,futures
+corn,2007,NOV,2007-11-09,ok,2007-11-09,1,-0.706033,-1.8746,-187.46,-197.46,False,futures
+corn,2007,JAN,2008-01-11,ok,2008-01-11,-1,4.21053,0.656566,-65.6566,-75.6566,False,futures
+soy,2000,AUG,2000-08-11,no price,,,,,,,,futures
+soy,2000,SEP,2000-09-12,no price,,,,,,,,futures
+soy,2000,OCT,2000-10-12,ok,2000-10-12,1,-1.4433,-2.09205,-209.205,-219.205,False,futures
+soy,2000,NOV,2000-11-09,roll day in window,,,,,,,,futures
+soy,2000,JAN,2001-01-11,roll day in window,,,,,,,,futures
+soy,2001,AUG,2001-08-10,roll day in window,,,,,,,,futures
+soy,2001,SEP,2001-09-14,no close on release day,,,,,,,,futures
+soy,2001,OCT,2001-10-12,ok,2001-10-12,1,-0.556793,-3.47144,-347.144,-357.144,False,futures
+soy,2001,NOV,2001-11-09,roll day in window,,,,,,,,futures
+soy,2001,JAN,2002-01-11,roll day in window,,,,,,,,futures
+soy,2002,AUG,2002-08-12,roll day in window,,,,,,,,futures
+soy,2002,SEP,2002-09-12,roll day in window,,,,,,,,futures
+soy,2002,OCT,2002-10-11,ok,2002-10-11,-1,0.714626,3.31126,-331.126,-341.126,False,futures
+soy,2002,NOV,2002-11-12,roll day in window,,,,,,,,futures
+soy,2002,JAN,2003-01-10,roll day in window,,,,,,,,futures
+soy,2003,AUG,2003-08-12,roll day in window,,,,,,,,futures
+soy,2003,SEP,2003-09-11,roll day in window,,,,,,,,futures
+soy,2003,OCT,2003-10-10,ok,2003-10-10,-1,3.03249,2.20743,-220.743,-230.743,False,futures
+soy,2003,NOV,2003-11-12,roll day in window,,,,,,,,futures
+soy,2003,JAN,2004-01-12,roll day in window,,,,,,,,futures
+soy,2004,AUG,2004-08-12,roll day in window,,,,,,,,futures
+soy,2004,SEP,2004-09-10,roll day in window,,,,,,,,futures
+soy,2004,OCT,2004-10-12,ok,2004-10-12,1,-4.82375,2.87524,287.524,277.524,True,futures
+soy,2004,NOV,2004-11-12,roll day in window,,,,,,,,futures
+soy,2004,JAN,2005-01-12,roll day in window,,,,,,,,futures
+soy,2005,AUG,2005-08-12,roll day in window,,,,,,,,futures
+soy,2005,SEP,2005-09-13,roll day in window,,,,,,,,futures
+soy,2005,OCT,2005-10-12,ok,2005-10-12,-1,4.52529,0.0424448,-4.24448,-14.2445,False,futures
+soy,2005,NOV,2005-11-10,roll day in window,,,,,,,,futures
+soy,2005,JAN,2006-01-12,roll day in window,,,,,,,,futures
+soy,2006,AUG,2006-08-11,roll day in window,,,,,,,,futures
+soy,2006,SEP,2006-09-12,roll day in window,,,,,,,,futures
+soy,2006,OCT,2006-10-12,ok,2006-10-12,-1,3.11249,4.87279,-487.279,-497.279,False,futures
+soy,2006,NOV,2006-11-09,roll day in window,,,,,,,,futures
+soy,2006,JAN,2007-01-12,roll day in window,,,,,,,,futures
+soy,2007,AUG,2007-08-10,roll day in window,,,,,,,,futures
+soy,2007,SEP,2007-09-12,roll day in window,,,,,,,,futures
+soy,2007,OCT,2007-10-12,ok,2007-10-12,1,-0.483953,0.665472,66.5472,56.5472,True,futures
+soy,2007,NOV,2007-11-09,roll day in window,,,,,,,,futures
+soy,2007,JAN,2008-01-11,roll day in window,,,,,,,,futures
+corn,2008,AUG,2008-08-12,ok,2008-08-12,-1,2.363,10.9528,-1095.28,-1105.28,False,futures
+corn,2008,SEP,2008-09-12,roll day in window,,,,,,,,futures
+corn,2008,OCT,2008-10-10,ok,2008-10-10,1,-6.84541,-1.28598,-128.598,-138.598,False,futures
+corn,2008,NOV,2008-11-10,ok,2008-11-10,-1,2.13049,0.586701,-58.6701,-68.6701,False,futures
+corn,2008,JAN,2009-01-12,ok,2009-01-12,1,-7.30371,0.722259,72.2259,62.2259,True,futures
+corn,2009,AUG,2009-08-12,ok,2009-08-12,-1,1.30168,-3.25019,325.019,315.019,True,futures
+corn,2009,SEP,2009-09-11,roll day in window,,,,,,,,futures
+corn,2009,OCT,2009-10-09,ok,2009-10-09,1,-0.480769,2.69151,269.151,259.151,True,futures
+corn,2009,NOV,2009-11-10,ok,2009-11-10,-1,2.20207,1.90114,-190.114,-200.114,False,futures
+corn,2009,JAN,2010-01-12,ok,2010-01-12,1,-7.10059,-6.24204,-624.204,-634.204,False,futures
+corn,2010,AUG,2010-08-12,ok,2010-08-12,-1,2.71808,1.96923,-196.923,-206.923,False,futures
+corn,2010,SEP,2010-09-10,roll day in window,,,,,,,,futures
+corn,2010,OCT,2010-10-08,ok,2010-10-08,-1,6.02107,6.57832,-657.832,-667.832,False,futures
+corn,2010,NOV,2010-11-09,ok,2010-11-09,1,-1.5378,-8.63341,-863.341,-873.341,False,futures
+corn,2010,JAN,2011-01-12,ok,2011-01-12,-1,3.95387,3.64501,-364.501,-374.501,False,futures
+corn,2011,AUG,2011-08-11,ok,2011-08-11,-1,3.61357,-0.498221,49.8221,39.8221,True,futures
+corn,2011,SEP,2011-09-12,roll day in window,,,,,,,,futures
+corn,2011,OCT,2011-10-12,ok,2011-10-12,1,-0.658915,-0.351151,-35.1151,-45.1151,False,futures
+corn,2011,NOV,2011-11-09,ok,2011-11-09,1,-0.681302,-2.01982,-201.982,-211.982,False,futures
+corn,2011,JAN,2012-01-12,ok,2012-01-12,1,-6.13968,0,0,-10,False,futures
+corn,2012,AUG,2012-08-10,ok,2012-08-10,1,-2.23037,-0.1875,-18.75,-28.75,False,futures
+corn,2012,SEP,2012-09-12,roll day in window,,,,,,,,futures
+corn,2012,OCT,2012-10-11,ok,2012-10-11,-1,4.95419,-1.61655,161.655,151.655,True,futures
+corn,2012,NOV,2012-11-09,ok,2012-11-09,1,-0.337268,-1.59052,-159.052,-169.052,False,futures
+corn,2012,JAN,2013-01-11,ok,2013-01-11,-1,1.43113,2.6455,-264.55,-274.55,False,futures
+corn,2013,AUG,2013-08-12,ok,2013-08-12,-1,1.34192,4.50212,-450.212,-460.212,False,futures
+corn,2013,SEP,2013-09-12,roll day in window,,,,,,,,futures
+corn,2013,NOV,2013-11-08,ok,2013-11-08,-1,1.48633,-1.11306,111.306,101.306,True,futures
+corn,2013,JAN,2014-01-10,ok,2014-01-10,-1,5.03641,-2.02195,202.195,192.195,True,futures
+corn,2014,AUG,2014-08-12,ok,2014-08-12,-1,0.49054,1.11576,-111.576,-121.576,False,futures
+corn,2014,SEP,2014-09-11,roll day in window,,,,,,,,futures
+corn,2014,OCT,2014-10-10,ok,2014-10-10,1,-3.1182,4.19162,419.162,409.162,True,futures
+corn,2014,NOV,2014-11-10,ok,2014-11-10,-1,0.47619,2.23426,-223.426,-233.426,False,futures
+corn,2014,JAN,2015-01-12,ok,2015-01-12,-1,0.437227,-2.92289,292.289,282.289,True,futures
+corn,2015,AUG,2015-08-12,ok,2015-08-12,1,-5.11288,2.79916,279.916,269.916,True,futures
+corn,2015,SEP,2015-09-11,roll day in window,,,,,,,,futures
+corn,2015,OCT,2015-10-09,ok,2015-10-09,1,-2.17252,-1.5676,-156.76,-166.76,False,futures
+corn,2015,NOV,2015-11-10,ok,2015-11-10,1,-2.11316,0.835655,83.5655,73.5655,True,futures
+corn,2015,JAN,2016-01-12,ok,2016-01-12,-1,1.42146,3.3637,-336.37,-346.37,False,futures
+corn,2016,AUG,2016-08-12,ok,2016-08-12,-1,0.389408,3.72382,-372.382,-382.382,False,futures
+corn,2016,SEP,2016-09-12,roll day in window,,,,,,,,futures
+corn,2016,OCT,2016-10-12,ok,2016-10-12,1,-2.4602,6.08309,608.309,598.309,True,futures
+corn,2016,NOV,2016-11-09,ok,2016-11-09,1,-3.81087,0.366838,36.6838,26.6838,True,futures
+corn,2016,JAN,2017-01-12,ok,2017-01-12,-1,0.279916,3.21005,-321.005,-331.005,False,futures
+corn,2017,AUG,2017-08-10,ok,2017-08-10,1,-4.02955,-1.88943,-188.943,-198.943,False,futures
+corn,2017,SEP,2017-09-12,roll day in window,,,,,,,,futures
+corn,2017,OCT,2017-10-12,ok,2017-10-12,-1,0.867052,0,-0,-10,False,futures
+corn,2017,NOV,2017-11-09,ok,2017-11-09,1,-1.93826,-1.46413,-146.413,-156.413,False,futures
+corn,2017,JAN,2018-01-12,ok,2018-01-12,1,-0.716846,1.66065,166.065,156.065,True,futures
+corn,2018,AUG,2018-08-10,ok,2018-08-10,1,-3.11442,1.81691,181.691,171.691,True,futures
+corn,2018,SEP,2018-09-12,roll day in window,,,,,,,,futures
+corn,2018,OCT,2018-10-11,ok,2018-10-11,-1,1.79187,0.406229,-40.6229,-50.6229,False,futures
+corn,2018,NOV,2018-11-08,ok,2018-11-08,-1,0.335796,-1.60643,160.643,150.643,True,futures
+corn,2018,JAN,2019-02-08,ok,2019-02-08,1,-0.59761,0.133601,13.3601,3.36005,True,futures
+corn,2019,AUG,2019-08-12,ok,2019-08-12,1,-6.09385,-5.25633,-525.633,-535.633,False,futures
+corn,2019,SEP,2019-09-12,roll day in window,,,,,,,,futures
+corn,2019,OCT,2019-10-10,ok,2019-10-10,1,-3.55105,3.81328,381.328,371.328,True,futures
+corn,2019,NOV,2019-11-08,ok,2019-11-08,-1,0.532978,-1.59046,159.046,149.046,True,futures
+corn,2019,JAN,2020-01-10,ok,2020-01-10,-1,0.652316,0.907323,-90.7323,-100.732,False,futures
+corn,2020,AUG,2020-08-12,ok,2020-08-12,-1,0.963082,3.33863,-333.863,-343.863,False,futures
+corn,2020,SEP,2020-09-11,roll day in window,,,,,,,,futures
+corn,2020,OCT,2020-10-09,ok,2020-10-09,-1,2.06718,1.77215,-177.215,-187.215,False,futures
+corn,2020,NOV,2020-11-10,ok,2020-11-10,-1,3.80368,-0.650118,65.0118,55.0118,True,futures
+corn,2020,JAN,2021-01-12,ok,2021-01-12,-1,5.07872,0.918318,-91.8318,-101.832,False,futures
+corn,2021,AUG,2021-08-12,ok,2021-08-12,-1,1.93258,-2.99824,299.824,289.824,True,futures
+corn,2021,SEP,2021-09-10,roll day in window,,,,,,,,futures
+corn,2021,OCT,2021-10-12,ok,2021-10-12,1,-1.96998,1.48325,148.325,138.325,True,futures
+corn,2021,NOV,2021-11-09,ok,2021-11-09,-1,0.589302,2.92925,-292.925,-302.925,False,futures
+corn,2021,JAN,2022-01-12,ok,2022-01-12,1,-0.332779,2.00334,200.334,190.334,True,futures
+corn,2022,AUG,2022-08-12,ok,2022-08-12,-1,1.66865,-2.14928,214.928,204.928,True,futures
+corn,2022,SEP,2022-09-12,roll day in window,,,,,,,,futures
+corn,2022,OCT,2022-10-12,zero day move,2022-10-12,-0,0,-2.12843,0,-10,False,futures
+corn,2022,NOV,2022-11-09,ok,2022-11-09,1,-0.449438,0.112867,11.2867,1.28668,True,futures
+corn,2022,JAN,2023-01-12,ok,2023-01-12,-1,2.28659,0.782414,-78.2414,-88.2414,False,futures
+corn,2023,AUG,2023-08-11,ok,2023-08-11,1,-1.81066,1.05374,105.374,95.3741,True,futures
+corn,2023,SEP,2023-09-12,roll day in window,,,,,,,,futures
+corn,2023,OCT,2023-10-12,ok,2023-10-12,-1,1.63934,1.81452,-181.452,-191.452,False,futures
+corn,2023,NOV,2023-11-09,ok,2023-11-09,1,-1.68067,1.44231,144.231,134.231,True,futures
+corn,2023,JAN,2024-01-12,ok,2024-01-12,1,-2.34844,-0.279642,-27.9642,-37.9642,False,futures
+corn,2024,AUG,2024-08-12,ok,2024-08-12,-1,1.72528,-1.36986,136.986,126.986,True,futures
+corn,2024,SEP,2024-09-12,roll day in window,,,,,,,,futures
+corn,2024,OCT,2024-10-11,ok,2024-10-11,1,-0.657109,-2.64582,-264.582,-274.582,False,futures
+corn,2024,NOV,2024-11-08,ok,2024-11-08,-1,0.818713,-1.62413,162.413,152.413,True,futures
+corn,2024,JAN,2025-01-10,ok,2025-01-10,-1,3.17982,2.92242,-292.242,-302.242,False,futures
+corn,2025,AUG,2025-08-12,ok,2025-08-12,1,-3.50649,2.15343,215.343,205.343,True,futures
+corn,2025,SEP,2025-09-12,roll day in window,,,,,,,,futures
+corn,2025,NOV,2025-11-14,ok,2025-11-14,1,-2.54813,-1.10401,-110.401,-120.401,False,futures
+corn,2025,JAN,2026-01-12,ok,2026-01-12,1,-5.44027,0.533808,53.3808,43.3808,True,futures
+soy,2008,AUG,2008-08-12,roll day in window,,,,,,,,futures
+soy,2008,SEP,2008-09-12,roll day in window,,,,,,,,futures
+soy,2008,OCT,2008-10-10,ok,2008-10-10,1,-7.14286,-1.75824,-175.824,-185.824,False,futures
+soy,2008,NOV,2008-11-10,roll day in window,,,,,,,,futures
+soy,2008,JAN,2009-01-12,roll day in window,,,,,,,,futures
+soy,2009,AUG,2009-08-12,roll day in window,,,,,,,,futures
+soy,2009,SEP,2009-09-11,roll day in window,,,,,,,,futures
+soy,2009,OCT,2009-10-09,ok,2009-10-09,-1,2.99145,1.40041,-140.041,-150.041,False,futures
+soy,2009,NOV,2009-11-10,roll day in window,,,,,,,,futures
+soy,2009,JAN,2010-01-12,roll day in window,,,,,,,,futures
+soy,2010,AUG,2010-08-12,roll day in window,,,,,,,,futures
+soy,2010,SEP,2010-09-10,roll day in window,,,,,,,,futures
+soy,2010,OCT,2010-10-08,ok,2010-10-08,-1,6.57277,4.40529,-440.529,-450.529,False,futures
+soy,2010,NOV,2010-11-09,roll day in window,,,,,,,,futures
+soy,2010,JAN,2011-01-12,roll day in window,,,,,,,,futures
+soy,2011,AUG,2011-08-11,roll day in window,,,,,,,,futures
+soy,2011,SEP,2011-09-12,roll day in window,,,,,,,,futures
+soy,2011,OCT,2011-10-12,ok,2011-10-12,-1,0.323756,-1.16983,116.983,106.983,True,futures
+soy,2011,NOV,2011-11-09,roll day in window,,,,,,,,futures
+soy,2011,JAN,2012-01-12,roll day in window,,,,,,,,futures
+soy,2012,AUG,2012-08-10,roll day in window,,,,,,,,futures
+soy,2012,SEP,2012-09-12,roll day in window,,,,,,,,futures
+soy,2012,OCT,2012-10-11,ok,2012-10-11,-1,1.65764,-0.193736,19.3736,9.37359,True,futures
+soy,2012,NOV,2012-11-09,roll day in window,,,,,,,,futures
+soy,2012,JAN,2013-01-11,roll day in window,,,,,,,,futures
+soy,2013,AUG,2013-08-12,roll day in window,,,,,,,,futures
+soy,2013,SEP,2013-09-12,roll day in window,,,,,,,,futures
+soy,2013,NOV,2013-11-08,roll day in window,,,,,,,,futures
+soy,2013,JAN,2014-01-10,roll day in window,,,,,,,,futures
+soy,2014,AUG,2014-08-12,roll day in window,,,,,,,,futures
+soy,2014,SEP,2014-09-11,roll day in window,,,,,,,,futures
+soy,2014,OCT,2014-10-10,ok,2014-10-10,1,-2.07006,3.17073,317.073,307.073,True,futures
+soy,2014,NOV,2014-11-10,roll day in window,,,,,,,,futures
+soy,2014,JAN,2015-01-12,roll day in window,,,,,,,,futures
+soy,2015,AUG,2015-08-12,roll day in window,,,,,,,,futures
+soy,2015,SEP,2015-09-11,roll day in window,,,,,,,,futures
+soy,2015,OCT,2015-10-09,ok,2015-10-09,-1,0.510638,1.41123,-141.123,-151.123,False,futures
+soy,2015,NOV,2015-11-10,roll day in window,,,,,,,,futures
+soy,2015,JAN,2016-01-12,roll day in window,,,,,,,,futures
+soy,2016,AUG,2016-08-12,roll day in window,,,,,,,,futures
+soy,2016,SEP,2016-09-12,roll day in window,,,,,,,,futures
+soy,2016,OCT,2016-10-12,ok,2016-10-12,1,-0.91695,3.80751,380.751,370.751,True,futures
+soy,2016,NOV,2016-11-09,roll day in window,,,,,,,,futures
+soy,2016,JAN,2017-01-12,roll day in window,,,,,,,,futures
+soy,2017,AUG,2017-08-10,roll day in window,,,,,,,,futures
+soy,2017,SEP,2017-09-12,roll day in window,,,,,,,,futures
+soy,2017,OCT,2017-10-12,ok,2017-10-12,-1,2.7713,-0.554435,55.4435,45.4435,True,futures
+soy,2017,NOV,2017-11-09,roll day in window,,,,,,,,futures
+soy,2017,JAN,2018-01-12,roll day in window,,,,,,,,futures
+soy,2018,AUG,2018-08-10,roll day in window,,,,,,,,futures
+soy,2018,SEP,2018-09-12,roll day in window,,,,,,,,futures
+soy,2018,OCT,2018-10-11,ok,2018-10-11,-1,0.704019,0.61171,-61.171,-71.171,False,futures
+soy,2018,NOV,2018-11-08,roll day in window,,,,,,,,futures
+soy,2018,JAN,2019-02-08,ok,2019-02-08,-1,0.136874,-0.765446,76.5446,66.5446,True,futures
+soy,2019,AUG,2019-08-12,roll day in window,,,,,,,,futures
+soy,2019,SEP,2019-09-12,roll day in window,,,,,,,,futures
+soy,2019,OCT,2019-10-10,ok,2019-10-10,1,-0.0270636,0.86627,86.627,76.627,True,futures
+soy,2019,NOV,2019-11-08,roll day in window,,,,,,,,futures
+soy,2019,JAN,2020-01-10,roll day in window,,,,,,,,futures
+soy,2020,AUG,2020-08-12,roll day in window,,,,,,,,futures
+soy,2020,SEP,2020-09-11,roll day in window,,,,,,,,futures
+soy,2020,OCT,2020-10-09,ok,2020-10-09,-1,1.47619,-1.45472,145.472,135.472,True,futures
+soy,2020,NOV,2020-11-10,roll day in window,,,,,,,,futures
+soy,2020,JAN,2021-01-12,roll day in window,,,,,,,,futures
+soy,2021,AUG,2021-08-12,roll day in window,,,,,,,,futures
+soy,2021,SEP,2021-09-10,roll day in window,,,,,,,,futures
+soy,2021,OCT,2021-10-12,ok,2021-10-12,1,-2.4425,2.48279,248.279,238.279,True,futures
+soy,2021,NOV,2021-11-09,roll day in window,,,,,,,,futures
+soy,2021,JAN,2022-01-12,roll day in window,,,,,,,,futures
+soy,2022,AUG,2022-08-12,roll day in window,,,,,,,,futures
+soy,2022,SEP,2022-09-12,roll day in window,,,,,,,,futures
+soy,2022,OCT,2022-10-12,ok,2022-10-12,-1,1.43506,-1.68338,168.338,158.338,True,futures
+soy,2022,NOV,2022-11-09,roll day in window,,,,,,,,futures
+soy,2022,JAN,2023-01-12,roll day in window,,,,,,,,futures
+soy,2023,AUG,2023-08-11,roll day in window,,,,,,,,futures
+soy,2023,SEP,2023-09-12,roll day in window,,,,,,,,futures
+soy,2023,OCT,2023-10-12,ok,2023-10-12,-1,2.99401,1.97674,-197.674,-207.674,False,futures
+soy,2023,NOV,2023-11-09,roll day in window,,,,,,,,futures
+soy,2023,JAN,2024-01-12,roll day in window,,,,,,,,futures
+soy,2024,AUG,2024-08-12,roll day in window,,,,,,,,futures
+soy,2024,SEP,2024-09-12,roll day in window,,,,,,,,futures
+soy,2024,OCT,2024-10-11,ok,2024-10-11,1,-0.911555,-3.53058,-353.058,-363.058,False,futures
+soy,2024,NOV,2024-11-08,roll day in window,,,,,,,,futures
+soy,2024,JAN,2025-01-10,roll day in window,,,,,,,,futures
+soy,2025,AUG,2025-08-12,roll day in window,,,,,,,,futures
+soy,2025,SEP,2025-09-12,roll day in window,,,,,,,,futures
+soy,2025,NOV,2025-11-14,roll day in window,,,,,,,,futures
+soy,2025,JAN,2026-01-12,roll day in window,,,,,,,,futures

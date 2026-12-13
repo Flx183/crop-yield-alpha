@@ -1,0 +1,5 @@
+sample,n,fade_hits,fade_hit_rate,mean_fade_gross_bp,phase4b_drift_hits
+"Phase 4b events, price-only fade",66,30,0.454545,-40.3546,26
+  release day moved USDA's way,47,25,0.531915,-15.5104,21
+  release day moved against USDA,19,5,0.263158,-101.811,5
+"check: returns equal to Phase 4b on 65/66 events (not in this file: [['corn', 2022, 'OCT']] ['zero day move'])",66,,,,

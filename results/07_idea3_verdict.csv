@@ -1,0 +1,4 @@
+test,result,got
+"Idea 3: fade hit rate, NASS 1985-2007 (binomial, one-sided)",FAIL,"73/209 = 34.9%, p 1.000, bar 117"
+Idea 3: year-clustered mean net P&L,FAIL,"-83.2 bp/yr mean, t -3.15, p 0.998, 4/21 years > 0 (n 183)"
+"Idea 3: futures 2000-2007, same sign",YES,"futures 12/39 = 30.8%, mean net -115.1 bp"

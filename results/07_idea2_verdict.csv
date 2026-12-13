@@ -1,0 +1,2 @@
+test,result,b,se,t,p_one_sided,n,clusters
+"Idea 2: b > 0 on S_model (clustered, one-sided)","NOT SIGNIFICANT (b > 0, p >= 0.05)",0.0866066,0.0600034,1.44336,0.083547,133,18

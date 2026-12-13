@@ -1,0 +1,4 @@
+sample,rows,cancelled (NA),zero day move (no trade),trades,trades with price level (P&L),no price,no close on release day,roll day in window
+NASS 1985-2007,230,0,21,209,183,,,
+futures 2000-2007,80,,0,39,,2,2,37
+futures 2008-2025,176,,1,86,,0,0,89

@@ -1,0 +1,9 @@
+check,expected,got,result
+NASS rows: 41 years x 5 reports x 2 crops,410,410,PASS
+NASS levels agree with printed cent changes,0 of 376,0,PASS
+"only cancelled reports missing (Oct 2013, Oct 2025)",4 rows,"[[2013, 'OCT'], [2025, 'OCT']]",PASS
+hit from cents = sign of % P&L (rows with levels),0,0,PASS
+"hand case: up 5 c on day, +2 c on week -> fade wins",True,True,PASS
+no roll day inside any futures trade window (2000-2007),0,0,PASS
+futures entry = release-day close (2000-2007),0,0,PASS
+fresh sample has no year >= 2008,0,0,PASS

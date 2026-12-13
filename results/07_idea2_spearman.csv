@@ -1,0 +1,11 @@
+x,y,n,spearman,p_two_sided
+S_B2D,abs_rev,133,0.101784,0.243702
+S_B2D,abs_ret,133,0.0470206,0.590959
+S_ENS,abs_rev,133,0.016865,0.847214
+S_ENS,abs_ret,133,0.00301976,0.972481
+rv20,abs_rev,133,-0.0177118,0.839643
+rv20,abs_ret,133,0.115465,0.185679
+S_cond,abs_rev,133,0.280493,0.00107482
+S_cond,abs_ret,133,0.0176506,0.84019
+last_rev_abs,abs_rev,133,0.234986,0.00647625
+last_rev_abs,abs_ret,133,0.0309476,0.723623

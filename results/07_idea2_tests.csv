@@ -1,0 +1,8 @@
+check,expected,got,result
+events = Phase 4 primary sample,133,133,PASS
+no NaN in primary inputs,0,0,PASS
+OLS b = numpy lstsq,max diff < 1e-10,7.8e-16,PASS
+singleton clusters = HC1 SEs,max diff < 1e-10,2.8e-17,PASS
+planted signal (S = |ret| + noise) caught,p < 0.001,5.9e-16,PASS
+rv20 hand check (first event),3.3827086711,3.3827086711,PASS
+last_rev_abs defined for every event,0,0,PASS

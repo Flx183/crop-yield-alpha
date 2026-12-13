@@ -2,7 +2,9 @@
 
 Forecast US corn and soybean yields from free satellite imagery with a CNN, then test whether the forecast carries information before USDA crop reports and in grain futures.
 
-> Status: Phases 1-4 done. Gate 2: FAIL for the CNN alone. Phase 4 (trading test, B2D primary): WEAK, a hit rate above 50% that is not significant.
+> Status: Phases 1-4 done. Gate 2: FAIL for the CNN alone. Phase 4 (trading test, B2D primary): WEAK, a hit rate above 50% that is not significant. Phase 4b, South America Gate 0, Ideas 2 and 3: null or fail.
+>
+> **Trading search closed. Every trading test was null or weak.**
 
 ## Question
 
@@ -332,7 +334,7 @@ New idea after Phase 4: in the US our signal cannot call USDA's revisions becaus
 | Q2 market link, corn | same | same | **STOP.** Futures 40/74 = 54.1%, p 0.281. ETF 38/73 = 52.1%, p 0.408. |
 | Q3 public predictability | info | info | Smoothing calls the sign of the next South America revision in 69% (soy) and 77% (corn) of cases. Brazil is revised up 66-67% of the time. Betting on those predicted revisions wins on report day only 51% of the time. |
 
-**Verdict: no crop reaches Go, so by the pre-set rule the South America idea closes here.** Soy is GREY, not STOP, so that call is yours. The soy link exists only on report days when USDA also changed US ending stocks (35/57 = 61.4%, p 0.056). On days when US stocks were unchanged it vanishes (11/23 = 47.8%). The ETF does not confirm it in either subset.
+**Verdict: STOP (closed by the user, 2026-12-10).** Even perfect foresight of USDA's South America revisions would win at most 57.5% (the soy futures follow rate), below the bar; ETF 51.4%; the link appears only on reports that also change US numbers. Soy was GREY by the table (57.5% is between 55% and 60%), corn STOP; no crop reached Go, so the idea closes. On report days with US ending stocks unchanged the soy link is 11/23 = 47.8%.
 
 ### Q1: vintage table (`data/raw/sa/wasde_vintages.csv`; checks `results/sa0_q1_checks.csv`, 12/12 PASS)
 
@@ -397,6 +399,69 @@ Nonzero season-year revisions, 2010-2026. Smoothing = the same sign as the last 
 5. **"US ending stocks changed"** = any US marketing year shown in both releases changed, read from the world table's US row (million t). One million bushels is 0.025-0.027 Mt, so every change of 1 million bushels or more shows at 2 decimals.
 6. **Smoothing history** uses every earlier release of the same marketing year, including the months before it became the season year. It is scored only on nonzero season-year revisions.
 7. **Main sample per the prompt.** JAN and AUG-NOV are INFO only. JAN coincides with the US Annual Crop Production report.
+
+## Ideas 2 and 3 (2026-12-10)
+
+Two quick tests on data we already had or could get for free. Each has one pre-registered primary; the rest is INFO. Code: `src/ideas/` (`load_data.py`, `idea2.py`, `idea3.py`). Notebook: `notebooks/07_ideas.ipynb` (builder `scripts/build_07.py`, about 4 s). Tables: `results/07_*.csv`. Figures: `results/figures/07_idea2_terciles.png`, `07_idea3_fade.png`.
+
+| Test | Pass | Fail | Got |
+|---|---|---|---|
+| Idea 2: b > 0 on S_model (clustered, one-sided) | p < 0.05 | b <= 0 | **NOT PASSED.** b = +0.087, SE 0.060, t 1.44, p 0.084 (n 133, 18 year clusters): between the pass and fail lines, so no edge claimed |
+| Idea 3: fade hit rate, NASS 1985-2007 (binomial, one-sided) | p < 0.05 | <= 50% | **FAIL as pre-registered.** 73/209 = 34.9% (bar 117 hits = 56.0%), p 1.000 |
+| Idea 3: year-clustered mean net P&L | > 0, p < 0.05 | <= 0 | **FAIL.** -83.2 bp a year, t -3.15, p 0.998; 4/21 years > 0 (n 183 with price levels) |
+| Idea 3: futures 2000-2007, same sign | yes | no | **Yes** (both lose). Futures 12/39 = 30.8%, mean net -115.1 bp |
+
+**Verdicts (closed by the user, 2026-12-14).**
+- **Idea 2: NOT PASSED.** b > 0 but p = 0.084 (bar 0.05). That is between the pass and fail lines, so no edge is claimed. RV20 (the market's own recent volatility) explains move size; S_model adds little on top. No real-money test (option prices around reports) is written up.
+- **Idea 3: FAIL as pre-registered** (fade hit 34.9%, bar above 50%). INFO, not a finding: in 1985-2007 the release-day move *continued* for a week about 2 times in 3, in cash and in futures. That was not the tested hypothesis, so it is not claimed as a signal. After 2008 it is gone, not reversed: NASS 48.5%, futures 47.7%. It is a history note on market speed, not a strategy.
+- **Check: does the NASS 2008-2025 INFO run agree with Phase 4b (fade wins)? NO.** The NASS cash fade wins 83/171 = 48.5% (mean net +3.2 bp, year-clustered +5.4 bp, p 0.41), and the futures price fade 2008-2025 wins 41/86 = 47.7% (-54.6 bp). This is not a cash-vs-futures mismatch: the two agree with each other, and cash tracks futures on release days (same sign 94%). The difference is the signal. Phase 4b's give-back was signed by USDA's *revision*, not the price move. On Phase 4b's own 66 events the price-only fade wins 45.5%. It wins 53% where the release day moved USDA's way, and 26% where it did not (`results/07_idea3_phase4b.csv`).
+
+### Idea 2: surprise size (`results/07_idea2_*.csv`, tests 7/7 PASS)
+
+S_model = |nat_pred_bc - F_prev| / F_prev in % (B2D_bc). RV20 = SD of the 20 daily futures returns up to the close before the release, roll days skipped, %/day. Target = |report-day futures return| in %. Events = the Phase 4 primary sample (133). OLS with report dummies (SEP = base), CR1 SEs clustered by crop year, t with G - 1 = 17 df.
+
+| Model (coefficient on the size signal) | b | SE | one-sided p | Notes |
+|---|---|---|---|---|
+| **PRIMARY: S_B2D + RV20 + reports** | **+0.087** | 0.060 | **0.084** | RV20 +0.99 (p 0.015), JAN +1.21 (p 0.018), R2 0.18 |
+| INFO: S_ENS instead | +0.036 | 0.066 | 0.298 | |
+| INFO: + S_cond + \|last nonzero revision\| | +0.089 | 0.065 | 0.095 | S_cond -0.014, last revision -0.011 (both p > 0.5) |
+| INFO: target \|F_r - F_prev\| / F_prev | +0.024 | 0.032 | 0.234 | the model gap does not predict the size of USDA's revision either |
+| INFO: no RV20 | +0.091 | 0.062 | 0.079 | |
+| INFO: without 2012 | +0.100 | 0.060 | 0.058 | n 125, so the result does not rest on the drought year |
+
+- **Terciles of S_B2D** (low 0.02-1.34%, mid 1.35-3.48%, high 3.49-13.79%): mean |return| 2.23% / 1.50% / 2.46%. That is U-shaped, not a ramp. ENS: 2.23 / 1.83 / 2.14%.
+- **Spearman:** S_B2D vs |revision| 0.10 (p 0.24), vs |return| 0.05. The public signals do predict the *size of USDA's revision*: |change in G+E| 0.28 (p 0.001), |last nonzero revision| 0.24 (p 0.007). Neither predicts the size of the *return* (0.02, 0.03), which is the same "public information is priced" pattern as Phase 4.
+- The few biggest model gaps (corn JAN 2013, soy JAN 2008, soy OCT 2010) did come before big moves, which is what pulls b above 0. The rank relation is flat.
+
+### Idea 3: fade the release-day move (`results/07_idea3_*.csv`, tests 8/8 PASS)
+
+**Data.** NASS *Price Reactions After USDA Crop Reports*, March 2026 issue (ESMIS, text version: `data/raw/ideas/prrcan26.txt`). It parses cleanly: 410 rows = 41 years x 5 reports x 2 crops, and the price levels agree with the printed cent changes in 376/376 rows. **These are AMS cash prices for sales from producers to first buyers, not futures:** corn = Southern Iowa #2 yellow closing cash, soybeans = average paid by Southern Iowa processors.
+- **Timing (from the issue).** Before May 1994 the reports came out at 3 pm ET, after the close, so "prior close" is the release-day close. From May 1994 they came out at 8:30 ET (noon from Jan 2013), so "prior" is the day before. Either way "day after" is the first close after the release and "week after" is one calendar week after the release.
+- **Gaps.** Price levels are "(NA)" for corn 1985-86 and soybeans 1985-88, but the cent changes are printed. The hit uses only the sign of the cent move after entry, so all 209 trades count. P&L in % needs a level: 183 trades. 21 of 230 fresh rows have no day move (no trade), and Oct 2013 and Oct 2025 were cancelled.
+
+| Sample | Fade hits / n | Hit rate | Mean net (bp) | Notes |
+|---|---|---|---|---|
+| **PRIMARY: NASS cash 1985-2007, pooled** | **73 / 209** | **34.9%** | -95.4 | bar 117; only 5 ties (zero move after entry); without them 73/204 = 35.8% |
+| corn / soy | 26/98 / 47/111 | 26.5% / 42.3% | -129.0 / -61.4 | |
+| AUG / SEP / OCT / NOV / JAN | 19/38, 12/42, 17/42, 14/42, 11/45 | 50%, 29%, 40%, 33%, 24% | | |
+| 1985-1993 (3 pm release) / 1994-2007 (8:30) | 29/79 / 44/130 | 36.7% / 33.8% | -38.4 / -118.6 | both timing regimes |
+| INFO: NASS cash 2000-2007 | 23 / 75 | 30.7% | -162.7 | same years as futures |
+| INFO: futures 2000-2007, +5 trading days | 12 / 39 | 30.8% | -115.1 | 80 events: 2 no price (soy AUG/SEP 2000), 2 no Yahoo close on the release day (JAN 2001), 37 roll day in window |
+| INFO in-sample: NASS cash 2008-2025 | 83 / 171 | 48.5% | +3.2 | year-clustered +5.4 bp, p 0.41 |
+| INFO in-sample: futures 2008-2025, +5 | 41 / 86 | 47.7% | -54.6 | |
+
+- **The cash data tracks futures.** On 2000-2007 events the NASS day move has the same sign as the futures release-day move in 33/35 = 94% of cases (r 0.90).
+- **The opposite of the hypothesis is strong.** Continuation has a lower-tail p of 8e-6 (cash 1985-2007) and 0.012 (futures 2000-2007). It was not pre-registered, it disappears in 2008-2025 (48.5%), and it is not claimed as a finding.
+- **Phase 4b, reconciled** (`results/07_idea3_phase4b.csv`). Phase 4b's give-back used USDA's *revision* as the signal, not the price move. On Phase 4b's own 66 clean +5 events, the price-only fade wins 30/66 = 45.5% (-40 bp). Split by whether the release day moved USDA's way: 25/47 = 53.2% when it did, and 5/19 = 26.3% when it did not (those kept going). Our futures returns equal Phase 4b's on 65/66 events; the 66th (corn OCT 2022) had a zero release-day move, so no fade trade. The in-sample "give-back" was a revision effect, not a price overreaction you can fade from prices alone.
+
+### Choices I made
+
+1. **NASS text issue instead of the PDFs.** ESMIS also publishes the issue as text, with the same tables, and it parses exactly, so NASS stays the primary.
+2. **Cut-off by crop year.** 1985-2007 includes the January 2008 Annual Summary (crop year 2007), the same convention as `report_dates.csv` and Phase 4.
+3. **Hit from cents, P&L from levels.** The hit's sign needs no price level, so years without levels stay in the primary. Net P&L and the year-clustered test use the 183 trades with levels (corn from 1987, soy from 1989). A zero move after entry is a miss (5 cases).
+4. **Futures INFO.** Entry = the release-day close; the 2 events with no Yahoo close on the release day (JAN 2001, corn and soy) are dropped. The signal is the previous close -> entry move, and the exit is 5 trading days later. Events are dropped if a roll day (Phase 4 rule, `roll_days` on the 2000+ series) falls anywhere from the day after the prior close to the exit. Release dates 2000-2002 come from the ESMIS Crop Production / Annual Summary lists; they match `report_dates.csv` on all 25 overlapping events from 2003-2007. Futures since 2000 come from a new download (`data/raw/ideas/futures_2000.csv`); on the overlap it equals `futures.csv` except on its last day (2026-12-08, a partial-day close in the old file).
+5. **Idea 2 regression.** S_cond is undefined only in JAN (no crop ratings in winter), so it is set to 0 there. The "JAN dummy" is the JAN report dummy that is already in the model. |last nonzero revision| counts AUG as a revision from the trend line, so SEP looks back to AUG - trend. Clustered SEs are hand-coded (CR1, as Stata) and checked against HC1 with one observation per cluster. statsmodels is not installed and was not added.
+6. **"Same sign" (table row 4)** = futures 2000-2007 mean net P&L has the same sign as the NASS primary's year-clustered mean.
 
 ## Future work
 
