@@ -1,0 +1,5 @@
+check,expected,got,result
+same rows for every v2 model (rule 4),identical for 6 models,True,PASS
+rows per crop x report x year = v2 linear models,"all models, all years",True,PASS
+NaN predictions in v2,0,0,PASS
+every old scored row is still scored in v2,0,0,PASS

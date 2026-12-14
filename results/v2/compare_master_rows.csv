@@ -1,0 +1,13 @@
+crop,count,old,new,added
+corn,rows,18080,18311,231
+corn,county-crop series,900,946,46
+corn,rows with a trend (target defined),18080,18287,207
+corn,rows 2008-2025 with a trend,13685,13816,131
+soy,rows,17098,17493,395
+soy,county-crop series,837,923,86
+soy,rows with a trend (target defined),17065,17321,256
+soy,rows 2008-2025 with a trend,12958,13112,154
+total,rows,35178,35804,626
+total,county-crop series,1737,1869,132
+total,rows with a trend (target defined),35145,35608,463
+total,rows 2008-2025 with a trend,26643,26928,285

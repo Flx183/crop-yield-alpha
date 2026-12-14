@@ -1,0 +1,5 @@
+version,years_set,cnn_below_b2d,gate2_band,cnn_cells,ens_below_b2d
+old,all 2008-2025,3/8,GREY,"corn AUG, corn SEP, corn NOV",8/8
+old,holdout 2014-2025,2/8,FAIL,"corn SEP, corn NOV",8/8
+new,all 2008-2025,6/8,PASS,"corn AUG, corn SEP, corn OCT, corn NOV, soy SEP, soy NOV",8/8
+new,holdout 2014-2025,2/8,FAIL,"corn OCT, corn NOV",8/8

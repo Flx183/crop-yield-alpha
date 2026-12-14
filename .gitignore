@@ -34,3 +34,9 @@ data/**
 # Re-created by src/baselines.py (python -m src.baselines linear / xgb)
 results/predictions/
 results/logs/
+
+# Re-created by src/rebuild_v2.py (master without the 10-year series filter)
+results/predictions_v2/
+
+# CNN weights (re-created by src/cnn.py and src/rebuild_v2.py)
+results/models/

@@ -1,0 +1,7 @@
+test,label,hits,n,hit_rate,ci_low,ci_high,one_sided_p,source
+"Phase 4: model's revision call, futures 2008-2025","Phase 4: model's revision call, futures 2008-2025, n 133",70,133,0.5263157894736842,0.44191589405355586,0.6092381937523351,0.3015231945644399,06_primary.csv
+"Phase 4, master v2 (robustness), futures 2008-2025","Phase 4, master v2 (robustness), futures 2008-2025, n 133",74,133,0.556390977443609,0.47155339880449126,0.6380625036367036,0.11231496492918137,v2/compare_phase4.csv
+"Phase 4b: follow USDA 5 days, futures 2008-2025","Phase 4b: follow USDA 5 days, futures 2008-2025, n 66",26,66,0.3939393939393939,0.28503000494619546,0.5145159919960708,0.9679912479313871,06b_drift_results.csv
+"South America soy, futures 2010-2026","South America soy, futures 2010-2026, n 80",46,80,0.575,0.4656928984656886,0.6774343821039822,0.10925901973935187,sa0_q2.csv; sa0_events.csv
+"South America corn, futures 2010-2026","South America corn, futures 2010-2026, n 74",40,74,0.5405405405405406,0.4278134568803063,0.649266290736203,0.28069037214949083,sa0_q2.csv; sa0_events.csv
+"Idea 3 fade, cash 1985-2007","Idea 3 fade, cash 1985-2007, n 209",73,209,0.3492822966507177,0.28789692472291706,0.41610811100147327,0.9999959205034765,07_idea3_results.csv

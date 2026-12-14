@@ -141,7 +141,8 @@ def log(model, message):
 
 def part_path(model, kind, crop, report):
     """File of one finished crop x report part of a tree model: kind = preds, gain or info."""
-    return os.path.join("results/predictions", f"{model}_parts", f"{kind}_{crop}_{report}.csv")
+    # follows evaluate.PRED_FOLDER, so a rebuild (src/rebuild_v2.py) can write to its own folder
+    return os.path.join(evaluate.PRED_FOLDER, f"{model}_parts", f"{kind}_{crop}_{report}.csv")
 
 
 def write_atomic(table, path):

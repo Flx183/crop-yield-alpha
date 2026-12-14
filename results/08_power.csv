@@ -1,0 +1,9 @@
+item,value
+events n,133.0
+bar hits (one-sided p < 0.05),77.0
+bar hit rate,0.5789
+true hit rate for 80% power (first on a 0.5% grid),0.615
+power if true rate = v1 estimate 70/133 (52.6%),0.129
+events needed for 80% power at v1 estimate 70/133,2239.0
+power if true rate = v2 estimate 74/133 (55.6%),0.332
+events needed for 80% power at v2 estimate 74/133,494.0

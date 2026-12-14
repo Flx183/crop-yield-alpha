@@ -102,6 +102,8 @@ def line(ax, x, y, model, label=None):
 
 preds = evaluate.load_predictions()
 evaluate.check_same_rows(preds)   # rule 4: raises if any model is scored on other rows
+# Phase 2 models only: later phases add files to results/predictions/ (B1G, CNN, ENS, ...) (fix 2026-12-14)
+preds = preds[preds["model"].isin(ORDER)].reset_index(drop=True)
 MODELS = [m for m in ORDER if m in set(preds["model"])]
 print("models:", MODELS)
 print("rows per model:", preds.groupby("model").size().iloc[0], "| test years:",
